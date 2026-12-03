@@ -11,28 +11,35 @@
  * at a time is how a five-minute fix becomes an hour.
  */
 import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
+
+// `--no-db` runs only the checks that need no database. CI uses it: it has no
+// database and no .env, and every check it does run is a pure function.
+const skipDb = process.argv.includes("--no-db");
+const envArgs = existsSync(".env") ? ["--env-file=.env"] : [];
 
 const steps = [
-  { name: "typecheck", command: "npx", args: ["tsc", "--noEmit"] },
-  { name: "lint", command: "npx", args: ["eslint", "src", "monitor/src", "scripts"] },
+  // Run the tools through node directly: spawning `npx` without a shell fails on Windows.
+  { name: "typecheck", command: process.execPath, args: ["node_modules/typescript/bin/tsc", "--noEmit"] },
+  { name: "lint", command: process.execPath, args: ["node_modules/eslint/bin/eslint.js", "src", "monitor/src", "scripts"] },
   { name: "subscription", args: ["scripts/check-subscription.ts"] },
   { name: "auth", args: ["scripts/check-auth.ts"] },
   { name: "stats buffer", args: ["scripts/check-stats-buffer.ts"] },
   { name: "qr tokens", args: ["scripts/check-qr-token.ts"] },
   { name: "media", args: ["scripts/check-media.ts"] },
   { name: "menu import", args: ["scripts/check-menu-import.ts"] },
-  { name: "menu queries", args: ["scripts/check-menu-query.ts"] },
-  { name: "snapshot", args: ["scripts/check-snapshot.ts"] },
-  { name: "orders", args: ["scripts/check-orders-query.ts"] },
+  { name: "menu queries", args: ["scripts/check-menu-query.ts"], db: true },
+  { name: "snapshot", args: ["scripts/check-snapshot.ts"], db: true },
+  { name: "orders", args: ["scripts/check-orders-query.ts"], db: true },
 ];
 
 const results = [];
 
-for (const step of steps) {
+for (const step of steps.filter((s) => !(skipDb && s.db))) {
   const command = step.command ?? "node";
   const args = step.command
     ? step.args
-    : ["--env-file=.env", "node_modules/tsx/dist/cli.mjs", ...step.args];
+    : [...envArgs, "node_modules/tsx/dist/cli.mjs", ...step.args];
 
   process.stdout.write(`\n[1m─── ${step.name} ───[0m\n`);
 
