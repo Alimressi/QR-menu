@@ -3,7 +3,7 @@
 // and fetches a cohesive set of bright/light food photos from Pexels.
 //
 // Re-runnable: deletes an existing "lumiere" restaurant first, then recreates.
-// Usage: node scripts/seed-lumiere-portfolio.mjs   (needs PEXELS_API_KEY in .env)
+// Usage: node scripts/seed-lumiere-portfolio.mjs   (needs PEXELS_API_KEY and LUMIERE_ADMIN_PASSWORD in .env)
 
 import { PrismaNeon } from "@prisma/adapter-neon";
 import { PrismaClient } from "@prisma/client";
@@ -16,6 +16,8 @@ const readEnv = (k) => (envRaw.match(new RegExp(`^${k}=(.+)$`, "m")) || [])[1]?.
 process.env.DATABASE_URL = readEnv("DATABASE_URL");
 const PEXELS_KEY = readEnv("PEXELS_API_KEY");
 if (!PEXELS_KEY) { console.error("Missing PEXELS_API_KEY in .env"); process.exit(1); }
+const ADMIN_PASSWORD = readEnv("LUMIERE_ADMIN_PASSWORD");
+if (!ADMIN_PASSWORD) { console.error("Missing LUMIERE_ADMIN_PASSWORD in .env"); process.exit(1); }
 
 const prisma = new PrismaClient({ adapter: new PrismaNeon({ connectionString: process.env.DATABASE_URL }) });
 const OUT_DIR = path.join(process.cwd(), "public", "images", "dishes");
@@ -130,7 +132,7 @@ if (existing) {
 const settings = {
   ...design,
   adminLogin: "lumiere",
-  adminPasswordHash: await bcrypt.hash("lumiere2026", 10),
+  adminPasswordHash: await bcrypt.hash(ADMIN_PASSWORD, 10),
 };
 
 const restaurant = await prisma.restaurant.create({
@@ -164,5 +166,5 @@ for (const [catEn, catRu, catAz, dishes] of MENU) {
 }
 
 console.log(`\n\nDone. Lumière: ${MENU.length} categories, ${dishCount} dishes.`);
-console.log("Admin: /lumiere/admin  login: lumiere  password: lumiere2026");
+console.log("Admin: /lumiere/admin  login: lumiere  (password from LUMIERE_ADMIN_PASSWORD)");
 await prisma.$disconnect();

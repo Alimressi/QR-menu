@@ -10,7 +10,11 @@ const prisma = new PrismaClient({ adapter });
 
 const SLUG = "uzbechka";
 const ADMIN_LOGIN = "uzbechka";
-const ADMIN_PASSWORD = "Uzbechka!2026"; // temporary — change in super-admin after launch
+const ADMIN_PASSWORD = process.env.UZBECHKA_ADMIN_PASSWORD; // set in .env, never commit it
+if (!ADMIN_PASSWORD) {
+  console.error("Missing UZBECHKA_ADMIN_PASSWORD in .env");
+  process.exit(1);
+}
 
 // ---- theme: warm dark + gold (logo is gold-on-black; menu is dark chocolate) ----
 const settings = {
@@ -223,7 +227,7 @@ async function main() {
   }
 
   console.log(`\nDone: ${menu.length} categories, ${dishCount} dishes, ${optionCount} options.`);
-  console.log(`Admin login: ${ADMIN_LOGIN} / ${ADMIN_PASSWORD}  (change it in super-admin!)`);
+  console.log(`Admin login: ${ADMIN_LOGIN} (password from UZBECHKA_ADMIN_PASSWORD)`);
   await prisma.$disconnect();
 }
 
