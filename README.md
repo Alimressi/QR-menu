@@ -9,6 +9,8 @@
 
 A multi-tenant QR menu and table-ordering platform for restaurants. Guests scan the code on their table, read the menu in Azerbaijani, Russian or English and order from the table; staff see the order within seconds. **Six venues in Baku run on it in production.**
 
+Each venue gets it turnkey: the menu, a theme in its brand colours, and printed per-table QR stands designed to match the venue's style.
+
 <p align="center">
   <a href="https://qr-menu.az"><img src=".github/screenshots/landing.jpg" width="250" alt="qr-menu.az landing page"></a>
   &nbsp;
@@ -29,7 +31,8 @@ A multi-tenant QR menu and table-ordering platform for restaurants. Guests scan 
 **For the venue**
 - Live order board: *new → preparing → ready → paid*, waiter calls
 - Edit dishes, prices, categories, photos and "sold out" — the menu updates within a minute
-- Per-table QR codes; menu view statistics
+- Signed per-table QR codes, printed on table stands designed in the venue's style
+- Menu view statistics
 
 **For the platform owner**
 - Super-admin panel: onboard venues, set their admin accounts, suspend and resume subscriptions
