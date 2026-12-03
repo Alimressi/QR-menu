@@ -34,6 +34,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 # local secrets for `wrangler dev` / `npm run preview` — same values as .env
 .dev.vars*
 
@@ -51,8 +52,11 @@ next-env.d.ts
 # Database exports — contain restaurant admin password hashes
 backups/
 
-# Claude Code workspace config (dev-server launch profile) — local tooling
+# local tooling config
 .claude/
+CLAUDE.md
+AGENTS.md
+skills-lock.json
 
 # Photo-match review logs written by the dish-photo scripts — working notes
 *-photos-review.md
