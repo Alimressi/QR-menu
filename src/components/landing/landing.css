@@ -1,0 +1,424 @@
+/* The front page. Everything is under .lp so none of it reaches the guest
+   menus, the admin or the super admin, which share the stylesheet.
+
+   Buttons are pills, cards are 28px round, and the only accent is the green. */
+
+/* globals.css paints the whole app dark and hides sideways overflow on html
+   AND body. The second makes body its own scroller, and position: sticky, which
+   the whole first part stands on, stops working. Undone here for this page.
+   The class is set by the scene, for browsers too old for :has(). */
+html:has(.lp), body:has(.lp) { overflow-x: visible; overflow-x: clip; }
+html.lp-root, html.lp-root body { overflow-x: visible; overflow-x: clip; }
+body:has(.lp) { background: #FBFBF9; }
+html.lp-root body { background: #FBFBF9; }
+
+.lp {
+  --paper: #FBFBF9;
+  --ink: #15130E;
+  --muted: #625F55;
+  --green: #0E6B4A;
+  --green-deep: #0B573C;
+  --soft: #E6F0EB;
+  --red: #CF3A18;
+  --night: #07070D;
+  --pad: clamp(20px, 4.6vw, 72px);
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  --plain: "Helvetica Neue", Arial, sans-serif;
+
+  width: 100%;
+  min-width: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-display), var(--plain);
+  font-size: 18px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.lp h1, .lp h2, .lp h3 { font-weight: 700; letter-spacing: -.045em; line-height: 1; text-wrap: balance; }
+.lp h1, .lp .copy h2 { font-size: clamp(37px, 4.5vw, 76px); }
+.lp h2 { font-size: clamp(36px, 5vw, 78px); }
+.lp a { color: inherit; text-decoration: none; }
+.lp button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.lp button:active:not(:disabled) { filter: none; }
+.lp :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 8px; }
+.lp .sub { max-width: 38ch; color: var(--muted); font-size: clamp(17px, 1.35vw, 21px); line-height: 1.45; text-wrap: pretty; }
+.lp .wrap { width: 100%; max-width: 1560px; margin-inline: auto; padding-inline: var(--pad); }
+
+.lp .btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 54px; padding: 0 26px; border-radius: 99px;
+  font-weight: 600; font-size: 17px; letter-spacing: -.01em; white-space: nowrap;
+  transition: background-color .25s var(--ease), color .25s var(--ease), transform .25s var(--ease), border-color .25s;
+}
+.lp .btn:active { transform: scale(.97); }
+.lp .btn.main { background: var(--green); color: #fff; }
+.lp .btn.main:hover { background: var(--green-deep); }
+.lp .btn.line { border: 1.5px solid rgba(21, 19, 14, .24); }
+.lp .btn.line:hover { border-color: var(--ink); }
+.lp .btn.light { background: #fff; color: var(--ink); }
+.lp .btn.light:hover { background: #E9E9F4; }
+.lp .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+
+/* ---------- top bar ---------- */
+
+.lp .nav {
+  position: fixed; z-index: 20; inset: 0 0 auto; height: 72px; padding: 0 var(--pad);
+  display: flex; align-items: center; justify-content: space-between;
+  color: var(--ink); transition: color .3s; pointer-events: none;
+}
+.lp .nav > * { pointer-events: auto; }
+.lp .nav.inv { color: #fff; }
+.lp .nav.solid { background: var(--paper); }
+.lp .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; letter-spacing: -.03em; }
+.lp .mark { width: 22px; height: 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+.lp .mark i { background: currentColor; border-radius: 2px; }
+.lp .mark i:last-child { background: var(--green); transition: background-color .3s; }
+.lp .nav.inv .mark i:last-child { background: #fff; opacity: .55; }
+.lp .right { display: flex; align-items: center; gap: 20px; }
+.lp .langs { display: flex; gap: 2px; }
+.lp .langs button { height: 44px; min-width: 44px; padding: 0 10px; font-weight: 600; font-size: 15px; opacity: .62; transition: opacity .2s; }
+.lp .langs button:hover, .lp .langs button[aria-pressed="true"] { opacity: 1; }
+.lp .nav .btn { min-height: 44px; padding: 0 20px; font-size: 15px; }
+.lp .nav.inv .btn.main { background: #fff; color: var(--ink); }
+.lp .ws { display: none; }
+
+@keyframes lp-pop { from { opacity: 0; transform: scale(.9); } }
+
+/* ---------- the stage: the page scrolls, this stays ----------
+
+   4.75 windows of story plus the one it is seen through. END in scene.ts. */
+
+.lp .stage { position: relative; height: 575vh; }
+.lp .pin { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; }
+.lp .bg { position: absolute; inset: 0; clip-path: inset(100% 0 0 0); }
+.lp .bg-green { background: var(--green); }
+.lp .bg-red { background: var(--red); }
+.lp .bg-light { background: var(--paper); }
+
+.lp .tiles { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.lp .plate {
+  position: absolute; z-index: 1; border-radius: 26px; background: #fff; opacity: 0;
+  box-shadow: 0 0 0 1px rgba(21, 19, 14, .05), 0 40px 80px -30px rgba(20, 50, 38, .28), 0 12px 24px -12px rgba(20, 50, 38, .12);
+}
+/* Drawn first, so there is a code to scan before the tiles have loaded. */
+.lp .plate svg { position: absolute; left: 9.677%; top: 9.677%; width: 80.645%; height: 80.645%; }
+.lp[data-tiles] .plate svg { visibility: hidden; }
+.lp .qrlink { position: absolute; z-index: 6; border-radius: 26px; }
+.lp .cap { position: absolute; z-index: 5; text-align: center; color: var(--muted); font-size: 16px; line-height: 1.35; opacity: 0; }
+.lp .cap .narrow { display: none; }
+
+.lp .copy {
+  position: absolute; z-index: 5; left: var(--pad); top: 50%; width: min(44vw, 800px);
+  transform: translateY(calc(-50% + var(--dy, 0px))); visibility: hidden;
+}
+.lp .copy.first { visibility: visible; }
+.lp .copy .sub { margin-top: 24px; }
+.lp .copy.w { color: #fff; }
+.lp .copy.w .sub { color: rgba(255, 255, 255, .88); }
+
+.lp .sw { display: flex; gap: 10px; margin-top: 32px; }
+.lp .sw button {
+  display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px 0 12px; border-radius: 99px;
+  border: 1.5px solid rgba(21, 19, 14, .3); font-weight: 600; font-size: 16px; white-space: nowrap;
+  transition: background-color .25s, color .25s;
+}
+.lp .w .sw button { border-color: rgba(255, 255, 255, .4); }
+.lp .sw i { flex: none; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(128, 128, 120, .5); }
+.lp .w .sw i { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .5); }
+.lp .sw button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.lp .w .sw button[aria-pressed="true"] { background: #fff; color: var(--ink); }
+.lp .w .sw button[aria-pressed="true"] i { box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, .12); }
+.lp .dot-green { background: #0f4a37; }
+.lp .dot-red { background: #ee4a22; }
+.lp .dot-light { background: #faf8f3; }
+
+/* ---------- the phone, in its own pixels; the scene scales it ---------- */
+
+.lp .bez, .lp .scr, .lp .stands { position: absolute; left: 0; top: 0; transform-origin: 0 0; visibility: hidden; }
+.lp .bez { z-index: 2; width: 417px; height: 876px; border-radius: 66px; background: #0c0c0c; box-shadow: 0 0 0 1.5px #3b3b3d, 0 60px 90px -30px rgba(10, 30, 22, .45); }
+.lp .scr { z-index: 4; width: 393px; height: 852px; border-radius: 55px; overflow: hidden; background: #faf8f3; }
+.lp .isl { position: absolute; z-index: 9; left: 141px; top: 11px; width: 111px; height: 32px; border-radius: 20px; background: #000; }
+.lp .lay { position: absolute; inset: 0; overflow: hidden; border-radius: 55px; }
+.lp .im { position: absolute; left: 0; width: 393px; background-size: 393px auto; background-repeat: no-repeat; }
+.lp .im.body { top: 50px; height: 725px; }
+.lp .im.tabs { top: 50px; height: 130px; }
+.lp .im.total { top: 775px; height: 77px; }
+.lp .lay-light { background: #faf8f3; }
+.lp .lay-light .body { height: 2300px; background-image: url("/landing/menu-light.webp"); }
+.lp .lay-light .top { position: absolute; inset: 0 0 auto; height: 50px; background: #faf8f3; }
+.lp .tabs-0 { background-image: url("/landing/menu-nav-0.webp"); }
+.lp .tabs-1 { background-image: url("/landing/menu-nav-1.webp"); }
+.lp .tabs-2 { background-image: url("/landing/menu-nav-2.webp"); }
+.lp .total-0 { background-image: url("/landing/menu-cart-0.webp"); }
+.lp .total-1 { background-image: url("/landing/menu-cart-1.webp"); }
+.lp .total-2 { background-image: url("/landing/menu-cart-2.webp"); }
+.lp .lay-green { background: #0f4a37; }
+.lp .lay-green .im { background-image: url("/landing/menu-green.webp"); }
+.lp .lay-red { background: #fff4ea; }
+.lp .lay-red .im { background-image: url("/landing/menu-tomato.webp"); }
+.lp .lay-green .total, .lp .lay-red .total { background-position: 0 -775px; }
+.lp .sb { position: absolute; left: 0; top: 0; width: 393px; height: 50px; font: 700 16px var(--plain); letter-spacing: -.01em; }
+.lp .sb b { position: absolute; left: 44px; top: 15px; }
+.lp .sb svg { position: absolute; right: 32px; top: 18px; }
+
+/* ---------- table stands ---------- */
+
+.lp .stands { z-index: 4; width: 432px; height: 640px; }
+.lp .st { position: absolute; inset: -40px -60px; }
+.lp .st > div { position: absolute; left: 86px; top: 40px; width: 380px; height: 640px; }
+.lp .st .cd { position: absolute; inset: 0 0 auto; height: 572px; padding-top: 42px; border-radius: 20px; text-align: center; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+.lp .st .nm { font: 600 56px/1 var(--font-cormorant), serif; }
+.lp .st .pl { position: absolute; left: 62px; top: 126px; width: 256px; height: 256px; border-radius: 16px; display: grid; place-items: center; }
+.lp .st .pl svg { width: 204px; height: 204px; }
+.lp .st .cp { position: absolute; inset: 412px 0 auto; font-weight: 700; font-size: 40px; line-height: 1.1; letter-spacing: -.04em; }
+.lp .st .lip { position: absolute; left: -26px; top: 560px; width: 432px; height: 30px; clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%); }
+.lp .st .front { position: absolute; left: -26px; top: 590px; width: 432px; height: 44px; border-radius: 0 0 10px 10px; }
+.lp .st .sh { position: absolute; left: -50px; top: 616px; width: 480px; height: 40px; border-radius: 50%; background: rgba(5, 25, 17, .34); filter: blur(16px); }
+
+/* ---------- a changed price: paper against the site ---------- */
+
+.lp .price { padding-top: clamp(90px, 13vw, 200px); }
+.lp .price h2, .lp .also h2 { max-width: 15ch; }
+.lp .price .sub { margin-top: 22px; max-width: 50ch; }
+.lp .duel { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(24px, 5vw, 88px); align-items: center; margin-top: clamp(44px, 6vw, 90px); }
+
+.lp .sheet {
+  position: relative; container-type: inline-size; justify-self: center; width: 100%; max-width: 520px; aspect-ratio: 720 / 860;
+  background: #fff; border-radius: 6px; transform: rotate(-3.2deg); font-family: var(--plain);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .05), 0 40px 70px -30px rgba(20, 50, 38, .3);
+}
+.lp .sheet > div { position: absolute; left: 8.33cqw; right: 8.33cqw; top: 8.8cqw; }
+.lp .sheet h3 { font-size: 8.33cqw; letter-spacing: -.03em; margin-bottom: 5.4cqw; }
+.lp .sheet p { font-size: 3.6cqw; font-weight: 700; color: #6F6A5B; margin: 1.6cqw 0 3.6cqw; }
+.lp .sheet .row { display: flex; align-items: baseline; margin-bottom: 5.2cqw; font-size: 5.1cqw; font-weight: 500; letter-spacing: -.02em; line-height: 1.2; white-space: nowrap; }
+.lp .sheet u { flex: 1; margin: 0 2cqw; border-bottom: .4cqw dotted #b9b2a2; text-decoration: none; }
+.lp .sheet img { position: absolute; left: 62.5%; top: 24.7%; width: 37.5%; height: auto; }
+
+.lp .live { background: var(--soft); border-radius: 28px; padding: clamp(18px, 2.6vw, 40px); }
+.lp .card { display: grid; grid-template-columns: 1.05fr 1fr; overflow: hidden; background: #fff; border-radius: 20px; }
+.lp .card .ph { min-height: clamp(220px, 25vw, 380px); background: url("/landing/burger.webp") 40% 50% / cover; }
+.lp .card .in { display: flex; flex-direction: column; padding: clamp(20px, 2.2vw, 34px); }
+.lp .l3 { display: flex; gap: 4px; margin: -8px 0 0 -10px; }
+.lp .l3 button { min-width: 44px; height: 44px; border-radius: 99px; font-weight: 600; font-size: 15px; color: var(--muted); transition: background-color .2s, color .2s; }
+.lp .l3 button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.lp .card h3 { margin-top: clamp(20px, 2.4vw, 36px); font-size: clamp(26px, 2.5vw, 40px); line-height: 1.05; }
+.lp .card .ds { margin-top: 10px; color: var(--muted); font-size: 16px; line-height: 1.4; }
+.lp .card .pr { display: flex; overflow: hidden; margin-top: auto; padding-top: 22px; font-weight: 700; font-size: clamp(38px, 4vw, 62px); letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
+.lp .card .pr span { display: inline-block; animation: lp-roll .42s var(--ease); }
+.lp .card .pr i { align-self: center; margin-left: .22em; font-family: var(--plain); font-style: normal; font-size: .8em; }
+@keyframes lp-roll { from { opacity: 0; transform: translateY(calc(var(--turn) * 100%)); } }
+.lp .ctl { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: clamp(16px, 2vw, 28px); }
+.lp .ctl p { font-weight: 600; font-size: 17px; letter-spacing: -.015em; line-height: 1.3; }
+.lp .ctl div { display: flex; flex: none; gap: 10px; }
+.lp .ctl button { width: 60px; height: 60px; border-radius: 50%; background: var(--green); color: #fff; font-size: 30px; font-weight: 500; line-height: 1; transition: background-color .2s, transform .2s var(--ease); }
+.lp .ctl button:hover { background: var(--green-deep); }
+.lp .ctl button:active { transform: scale(.9); }
+.lp .note { margin-top: clamp(40px, 5vw, 76px); max-width: 30ch; font-size: clamp(22px, 2.2vw, 34px); font-weight: 600; letter-spacing: -.03em; line-height: 1.2; text-wrap: balance; }
+
+/* ---------- a real client, in the client's own colours ---------- */
+
+.lp .client { padding-top: clamp(90px, 11vw, 180px); }
+.lp .gp {
+  position: relative; container-type: inline-size; overflow: hidden; border-radius: 28px;
+  min-height: clamp(560px, 54vw, 830px); padding: clamp(24px, 3.4vw, 56px); background: var(--night); color: #fff;
+}
+.lp .gp h2 { font-size: 90px; font-size: 14.6cqw; letter-spacing: -.065em; line-height: .9; margin-left: -.04em; white-space: nowrap; }
+.lp .gp .about { position: absolute; left: clamp(24px, 3.4vw, 56px); bottom: clamp(24px, 3.4vw, 56px); width: min(36%, 420px); }
+.lp .gp .about p { font-size: clamp(17px, 1.5vw, 23px); line-height: 1.4; letter-spacing: -.01em; color: rgba(255, 255, 255, .86); text-wrap: pretty; }
+.lp .gp .btn { margin-top: 26px; }
+.lp .gp .phones img {
+  position: absolute; width: 25cqw; height: auto; border-radius: 3.4cqw; border: .72cqw solid #15151d;
+  box-shadow: 0 0 0 1.5px #34344a, 0 40px 80px -20px #000;
+}
+.lp .gp .phones img:first-child { left: 44%; top: 28%; }
+.lp .gp .phones img:last-child { left: 71.5%; top: 38%; }
+
+/* ---------- how it goes ---------- */
+
+.lp .how { padding-top: clamp(100px, 12vw, 200px); }
+.lp .how h2 { font-size: clamp(24px, 2.2vw, 34px); letter-spacing: -.03em; color: var(--green); }
+.lp .how ol { list-style: none; margin-top: clamp(24px, 3vw, 44px); }
+.lp .how li { display: grid; grid-template-columns: 1fr minmax(240px, 24vw); gap: 24px; align-items: end; padding: clamp(12px, 1.4vw, 22px) 0; }
+.lp .how li b {
+  justify-self: start; margin: -.16em -.06em -.14em 0; padding: .16em .06em .26em 0;
+  font-size: clamp(44px, 8.6vw, 142px); font-weight: 700; letter-spacing: -.06em; line-height: .98; color: transparent;
+  background: linear-gradient(90deg, var(--ink) 50%, #D3D3CB 50%) no-repeat;
+  background-size: 200% 100%; background-position: calc(100% - var(--f, 0) * 100%) 0;
+  -webkit-background-clip: text; background-clip: text;
+}
+.lp .how li span { padding-bottom: 1.1vw; color: var(--muted); font-size: clamp(16px, 1.3vw, 20px); line-height: 1.4; }
+
+/* ---------- apps and videos ---------- */
+
+.lp .also { padding-top: clamp(110px, 14vw, 220px); }
+.lp .tiles-2 { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(12px, 1.6vw, 24px); margin-top: clamp(36px, 5vw, 72px); }
+.lp .tile { position: relative; overflow: hidden; border-radius: 28px; min-height: clamp(480px, 48vw, 740px); padding: clamp(22px, 2.6vw, 42px); }
+.lp .tile h3 { font-size: clamp(28px, 3vw, 48px); }
+.lp .tile p { margin-top: 12px; max-width: 26ch; font-size: clamp(16px, 1.3vw, 20px); line-height: 1.4; }
+.lp .apps { background: var(--soft); }
+.lp .apps p { color: var(--muted); }
+.lp .apps img { position: absolute; left: 50%; top: 34%; width: clamp(170px, 19vw, 290px); max-width: none; height: auto; transition: transform .9s var(--ease); }
+.lp .apps img:nth-of-type(1) { transform: translateX(-50%) translate(-62%, 14%) rotate(-7deg); }
+.lp .apps img:nth-of-type(2) { transform: translateX(-50%) translate(62%, 14%) rotate(7deg); }
+.lp .apps img:nth-of-type(3) { transform: translateX(-50%); }
+.lp .vid { background: var(--green); color: #fff; }
+.lp .vid video { position: absolute; left: 50%; top: 34%; width: clamp(210px, 23vw, 350px); max-width: none; height: auto; aspect-ratio: 9 / 16; transform: translateX(-50%); border-radius: 22px; object-fit: cover; background: #E8E4D8; }
+@media (hover: hover) {
+  .lp .apps:hover img:nth-of-type(1) { transform: translateX(-50%) translate(-76%, 10%) rotate(-11deg); }
+  .lp .apps:hover img:nth-of-type(2) { transform: translateX(-50%) translate(76%, 10%) rotate(11deg); }
+  .lp .apps:hover img:nth-of-type(3) { transform: translateX(-50%) translateY(-3%); }
+}
+
+/* ---------- the offer, and the footer ---------- */
+
+.lp .finish { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: clamp(20px, 4vw, 64px); align-items: end; padding-top: clamp(120px, 15vw, 240px); padding-bottom: clamp(80px, 9vw, 140px); }
+.lp .finish h2 { max-width: 11ch; font-size: clamp(44px, 6.6vw, 112px); letter-spacing: -.06em; line-height: .96; }
+.lp .finish .cta { margin-top: clamp(32px, 4vw, 60px); }
+.lp .finish .btn { min-height: 64px; padding: 0 34px; font-size: 19px; }
+
+/* The stands are drawn for a box 1180 wide; the scene sets --k to fit this one. */
+.lp .trio { --k: .4; position: relative; container-type: inline-size; aspect-ratio: 1 / .76; }
+.lp .trio .st { inset: auto; left: 0; top: 0; width: 432px; height: 640px; transform-origin: 0 0; }
+.lp .trio .st > div { left: 26px; top: 0; }
+.lp .trio .st:nth-child(1) { transform: translate(0, 14cqw) scale(var(--k)); }
+.lp .trio .st:nth-child(2) { z-index: 1; transform: translate(29.5cqw, 8cqw) scale(calc(var(--k) * 1.12)); }
+.lp .trio .st:nth-child(3) { transform: translate(63.4cqw, 14cqw) scale(var(--k)); }
+
+.lp .foot { display: flex; flex-wrap: wrap; gap: 12px 28px; padding-top: 26px; padding-bottom: 34px; font-size: 16px; color: var(--muted); }
+.lp .foot b { margin-right: auto; padding: 6px 0; color: var(--ink); font-weight: 600; }
+.lp .foot a { padding: 6px 0; }
+.lp .foot a:hover { color: var(--ink); }
+
+/* ---------- things coming up as they are reached ---------- */
+
+.lp .rv { opacity: 0; transform: translateY(34px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
+.lp .rv.on { opacity: 1; transform: none; }
+.lp .sheet.rv { transform: translateY(50px) rotate(-8deg); }
+.lp .sheet.rv.on { transform: rotate(-3.2deg); }
+
+/* ---------- phones and narrow tablets: NARROW in scene.ts ---------- */
+
+@media (max-width: 820px) {
+  .lp .nav { height: 60px; }
+  .lp .wl, .lp .cap .wide { display: none; }
+  .lp .ws, .lp .cap .narrow { display: inline; }
+  .lp .brand { min-height: 44px; font-size: 18px; }
+  .lp .right { gap: 8px; }
+  .lp .langs { margin-right: -10px; }
+  /* No room for the button beside the name; it takes the name's place later. */
+  .lp .nav .btn { display: none; padding: 0 16px; }
+  .lp .nav.past .btn { display: inline-flex; animation: lp-pop .35s var(--ease); }
+  .lp .nav.past .langs { margin: 0; }
+  .lp .nav.past .bt { display: none; }
+
+  .lp .copy { top: 74px; right: var(--pad); width: auto; transform: translateY(var(--dy, 0px)); }
+  .lp .copy h2 { font-size: clamp(32px, 9vw, 44px); }
+  .lp .copy .sub { margin-top: 12px; font-size: 16.5px; line-height: 1.4; }
+  .lp .cta { gap: 8px; margin-top: 18px; }
+  .lp .copy .btn { flex: 1 1 auto; min-height: 50px; padding: 0 13px; font-size: 15px; }
+  .lp .sw { gap: 7px; margin-top: 18px; }
+  .lp .sw button { gap: 7px; padding: 0 13px 0 9px; font-size: 14.5px; }
+  .lp .sw i { width: 20px; height: 20px; }
+
+  .lp .duel { grid-template-columns: 1fr; gap: 44px; }
+  .lp .sheet { max-width: 330px; }
+  .lp .card { grid-template-columns: 1fr; }
+  .lp .card .ph { min-height: 210px; }
+  .lp .card .pr { padding-top: 20px; }
+
+  .lp .gp { min-height: 0; padding: 26px 22px 0; }
+  .lp .gp h2 { font-size: 56px; font-size: 18.6cqw; }
+  .lp .gp .about { position: static; width: auto; margin-top: 18px; }
+  .lp .gp .btn { margin-top: 20px; }
+  .lp .gp .phones { position: relative; height: 104cqw; margin-top: 34px; }
+  .lp .gp .phones img { width: 50cqw; border-radius: 6.6cqw; border-width: 1.4cqw; }
+  .lp .gp .phones img:first-child { left: -4cqw; top: 0; }
+  .lp .gp .phones img:last-child { left: 45cqw; top: 16cqw; }
+
+  .lp .how li { grid-template-columns: 1fr; gap: 8px; padding: 16px 0; }
+  .lp .how li b { font-size: clamp(42px, 13vw, 64px); }
+  .lp .tiles-2 { grid-template-columns: 1fr; }
+  .lp .tile { min-height: 560px; }
+  .lp .apps img { width: 180px; top: 30%; }
+  .lp .vid video { width: 236px; top: 30%; }
+  .lp .finish { grid-template-columns: 1fr; gap: 56px; }
+  .lp .finish h2 { font-size: clamp(46px, 14vw, 72px); }
+  .lp .finish .btn { width: 100%; }
+  .lp .foot { gap: 4px 18px; font-size: 15px; }
+  .lp .foot b { width: 100%; }
+}
+
+/* Short phones, and any phone with the browser's bars showing. */
+@media (max-width: 820px) and (max-height: 700px) {
+  .lp .copy { top: 62px; }
+  .lp h1 { font-size: clamp(29px, 8.6vw, 37px); }
+  .lp .copy h2 { font-size: clamp(27px, 7.8vw, 34px); }
+  .lp .copy .sub { margin-top: 9px; font-size: 15.5px; line-height: 1.35; }
+  .lp .cta { margin-top: 13px; }
+  .lp .copy .btn { min-height: 46px; }
+  .lp .sw { margin-top: 12px; }
+  .lp .sw button { min-height: 44px; }
+}
+
+@media (max-width: 400px) {
+  .lp .sw { gap: 6px; }
+  .lp .sw button { gap: 6px; padding: 0 11px 0 8px; font-size: 14px; }
+}
+
+@media (max-width: 374px) {
+  .lp .sw { gap: 5px; }
+  .lp .sw button { padding: 0 10px 0 8px; font-size: 13.5px; }
+}
+
+@media (max-width: 359px) {
+  .lp .cap { font-size: 14px; }
+  .lp .copy .btn { padding: 0 8px; font-size: 13px; }
+  .lp .sw button { gap: 4px; padding: 0 8px 0 6px; font-size: 13px; }
+  .lp .sw i { width: 16px; height: 16px; }
+  .lp .langs button { padding: 0 6px; }
+  .lp .nav .btn { padding: 0 13px; }
+}
+
+@media (min-width: 600px) and (max-width: 820px) {
+  .lp h1, .lp .copy h2 { font-size: 58px; }
+  .lp .copy .sub { margin-top: 18px; font-size: 20px; }
+  .lp .copy .btn { flex: none; min-height: 54px; padding: 0 26px; font-size: 17px; }
+  .lp .sw { margin-top: 24px; }
+  .lp .sw button { padding: 0 20px 0 12px; font-size: 17px; }
+  .lp .sheet { max-width: 440px; }
+  .lp .card .ph { min-height: 320px; }
+  .lp .gp .phones { height: 84cqw; }
+  .lp .gp .phones img { width: 42cqw; border-radius: 5.6cqw; }
+  .lp .gp .phones img:first-child { left: 2cqw; }
+  .lp .gp .phones img:last-child { left: 48cqw; }
+  .lp .tile { min-height: 680px; }
+  .lp .apps img { width: 230px; }
+  .lp .vid video { width: 300px; }
+}
+
+/* A phone on its side. */
+@media (min-width: 821px) and (max-height: 500px) {
+  .lp .nav { height: 54px; }
+  .lp .copy { top: 56%; }
+  .lp h1, .lp .copy h2 { font-size: 32px; }
+  .lp .copy .sub { margin-top: 10px; font-size: 15px; }
+  .lp .copy .cta, .lp .sw { flex-wrap: nowrap; gap: 8px; margin-top: 16px; }
+  .lp .copy .btn { min-height: 46px; padding: 0 15px; font-size: 15px; }
+  .lp .sw button { min-height: 44px; padding: 0 12px 0 8px; font-size: 14.5px; }
+  .lp .sw i { width: 18px; height: 18px; }
+  .lp .cap { font-size: 14px; }
+}
+
+@media (pointer: coarse) {
+  .lp .brand { min-height: 44px; }
+  .lp .foot a { padding: 11px 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.lp-root { scroll-behavior: auto; }
+  .lp .rv { opacity: 1; transform: none; transition: none; }
+  .lp .sheet.rv { transform: rotate(-3.2deg); }
+  .lp .apps img { transition: none; }
+  .lp .card .pr span { animation: none; }
+}
