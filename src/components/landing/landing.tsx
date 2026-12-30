@@ -1,10 +1,11 @@
 "use client";
 
+import { ArrowDown, ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type CSSProperties, Fragment, type MouseEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { PhoneScreens, QrCode, type QrRows, TableStands } from "./art";
+import { DarkPhone, PhoneScreens, QrCode, type QrRows, TableStands } from "./art";
 import { COPY, LANGS, type Lang, isLang } from "./copy";
 import { type Scene, createScene } from "./scene";
 
@@ -42,6 +43,11 @@ function writeLanguage(lang: Lang) {
   window.history.replaceState(null, "", url);
   languageListeners.forEach((listener) => listener());
 }
+
+/** The visitor left for the menu from the first screen. Coming back, they have
+    seen what the code does: the page moves on by itself, and so shows that it
+    goes on. Kept in memory only, like everything here. */
+let sawTheMenu = false;
 
 /* ---------- pieces ---------- */
 
@@ -147,7 +153,21 @@ export function Landing({ qr, fontClass }: { qr: QrRows; fontClass: string }) {
     const created = createScene(root.current, qr);
     scene.current = created;
 
+    // A moment to recognise the page. Whoever scrolls first is left alone.
+    const goOn = () => {
+      if (!sawTheMenu) return;
+      sawTheMenu = false;
+      if (window.scrollY < window.innerHeight * 0.2) created.next();
+    };
+    let timer = setTimeout(goOn, 900);
+    const cameBack = (event: PageTransitionEvent) => {
+      if (event.persisted) timer = setTimeout(goOn, 900);
+    };
+    window.addEventListener("pageshow", cameBack);
+
     return () => {
+      clearTimeout(timer);
+      window.removeEventListener("pageshow", cameBack);
       created.destroy();
       scene.current = null;
     };
@@ -171,6 +191,7 @@ export function Landing({ qr, fontClass }: { qr: QrRows; fontClass: string }) {
     setOpening(true);
     router.prefetch(DEMO);
     await scene.current?.open(event.clientX, event.clientY);
+    sawTheMenu = true;
     router.push(DEMO);
   };
 
@@ -181,7 +202,10 @@ export function Landing({ qr, fontClass }: { qr: QrRows; fontClass: string }) {
       setOpening(false);
     };
     // No answer, or the page brought back as it was left: show the code again.
-    const timer = setTimeout(giveUp, 12_000);
+    const timer = setTimeout(() => {
+      sawTheMenu = false;
+      giveUp();
+    }, 12_000);
     window.addEventListener("pageshow", giveUp);
 
     return () => {
@@ -255,7 +279,9 @@ export function Landing({ qr, fontClass }: { qr: QrRows; fontClass: string }) {
             <div className="plate" data-s="plate">
               <QrCode rows={qr} color="#15130E" accent="#0E6B4A" />
             </div>
-            <div className="bez" data-s="bezel" />
+            <div className="bez" data-s="bezel" aria-hidden>
+              <DarkPhone />
+            </div>
             <div className="flood" data-s="flood" />
             <canvas className="tiles" data-s="tiles" aria-hidden />
             <div className="scr" data-s="screen-frame" aria-hidden>
@@ -279,6 +305,11 @@ export function Landing({ qr, fontClass }: { qr: QrRows; fontClass: string }) {
                 </>
               )}
             </p>
+
+            <button className="more" type="button" data-s="more" onClick={() => scene.current?.next()}>
+              {copy.below}
+              <ArrowDown size={18} strokeWidth={2.4} aria-hidden />
+            </button>
 
             <div className="copy first" data-s="words-0">
               <h1>{copy.title}</h1>
@@ -325,8 +356,9 @@ export function Landing({ qr, fontClass }: { qr: QrRows; fontClass: string }) {
         <section className="how wrap" data-s="how">
           <h2>{copy.how}</h2>
           <ol>
-            {copy.steps.map(([step, detail]) => (
-              <li key={step}>
+            {/* The scene fills these rows with ink, so another language must not replace them. */}
+            {copy.steps.map(([step, detail], i) => (
+              <li key={i}>
                 <b>{step}</b>
                 <span>{detail}</span>
               </li>
@@ -361,10 +393,14 @@ export function Landing({ qr, fontClass }: { qr: QrRows; fontClass: string }) {
             </div>
           </div>
           <div className="ask wrap">
-            <a className="btn main" {...whatsapp(copy.sitesGreeting)}>
-              {copy.write}
+            <a className="write" {...whatsapp(copy.sitesGreeting)}>
+              <span>{copy.sitesAsk}</span>
+              <i aria-hidden>
+                <ArrowUpRight />
+              </i>
+              {/* At this size it takes two lines on a phone: keep "in WhatsApp" whole. */}
+              <b>{copy.write.replace(/ (в|on) /, " $1\u00a0").replace("-", "\u2011")}</b>
             </a>
-            <p>{copy.sitesExample}</p>
           </div>
         </section>
 

@@ -20,6 +20,8 @@ type Copy = {
   pointCamera: string;
   tapCode: string;
   opening: string;
+  /** What is further down, at the foot of the first screen. */
+  below: string;
   opens: string;
   opensNote: string;
   looks: string;
@@ -44,7 +46,7 @@ type Copy = {
   /** One page, a company, a shop: what each stop of the camera shows. */
   levels: Array<[string, string]>;
   sitesPicture: string;
-  sitesExample: string;
+  sitesAsk: string;
   sitesGreeting: string;
   also: string;
   apps: string;
@@ -67,6 +69,7 @@ export const COPY: Record<Lang, Copy> = {
     pointCamera: "Telefonun kamerasını koda yönəldin: nümunə menyu açılacaq",
     tapCode: "Koda toxunun: nümunə menyu açılacaq",
     opening: "Menyu açılır",
+    below: "Aşağıda: saytlar, tətbiqlər, videolar",
     opens: "Qonaq kodu skan etdi. Menyu açıldı.",
     opensNote: "Heç nə yükləmək lazım deyil: bu, adi saytdır.",
     looks: "Məkanınıza uyğun dizayn",
@@ -105,7 +108,7 @@ export const COPY: Record<Lang, Copy> = {
       ["Onlayn mağaza", "Kataloq, səbət və sifarişlər. Yüzlərlə məhsul da olar."],
     ],
     sitesPicture: "Bu saytın ətrafında bərbərxana, klinika, idman zalı, otel, evlər, tortlar, avtomobil icarəsi və gül mağazası saytları",
-    sitesExample: "Şəkildəki digər saytlar nümunə üçün uydurulub.",
+    sitesAsk: "Sizə hansı sayt lazımdır?",
     sitesGreeting: "Salam! Biznesim üçün sayt istəyirəm.",
     also: "Tətbiq və videolar da hazırlayıram",
     apps: "Mobil tətbiqlər",
@@ -126,6 +129,7 @@ export const COPY: Record<Lang, Copy> = {
     pointCamera: "Наведите камеру телефона: откроется пример меню",
     tapCode: "Нажмите на код: откроется пример меню",
     opening: "Открываю меню",
+    below: "Ниже: сайты, приложения, ролики",
     opens: "Гость навёл камеру. Меню открылось.",
     opensNote: "Ничего скачивать не нужно: это обычный сайт.",
     looks: "Дизайн под ваше заведение",
@@ -164,7 +168,7 @@ export const COPY: Record<Lang, Copy> = {
       ["Интернет-магазин", "Каталог, корзина и заказы. Хоть сотни товаров."],
     ],
     sitesPicture: "Вокруг этого сайта сайты барбершопа, клиники, спортзала, отеля, домов, тортов, проката машин и магазина цветов",
-    sitesExample: "Остальные сайты на картинке придуманы для примера.",
+    sitesAsk: "Какой сайт вам нужен?",
     sitesGreeting: "Здравствуйте! Хочу сайт для своего бизнеса.",
     also: "Ещё делаю приложения и ролики",
     apps: "Приложения",
@@ -185,6 +189,7 @@ export const COPY: Record<Lang, Copy> = {
     pointCamera: "Point your phone camera: a sample menu will open",
     tapCode: "Tap the code: a sample menu will open",
     opening: "Opening the menu",
+    below: "Below: websites, apps, videos",
     opens: "Point the camera. The menu opens.",
     opensNote: "Nothing to download: it is a regular website.",
     looks: "Designed for your venue",
@@ -223,7 +228,7 @@ export const COPY: Record<Lang, Copy> = {
       ["Online shop", "Catalogue, basket and orders. Even hundreds of products."],
     ],
     sitesPicture: "Around this site: sites of a barbershop, a clinic, a gym, a hotel, homes, cakes, car rental and a flower shop",
-    sitesExample: "The other sites in the picture are made up as examples.",
+    sitesAsk: "What site do you need?",
     sitesGreeting: "Hello! I would like a site for my business.",
     also: "I also make apps and videos",
     apps: "Apps",

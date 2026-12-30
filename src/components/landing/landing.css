@@ -109,6 +109,14 @@ html.lp-root body { background: #FBFBF9; }
 .lp .cap { position: absolute; z-index: 5; text-align: center; color: var(--muted); font-size: 16px; line-height: 1.35; opacity: 0; }
 .lp .cap .narrow { display: none; }
 
+/* The first screen looks finished on its own, so it says that it is not. */
+.lp .more {
+  position: absolute; z-index: 5; left: var(--pad); display: flex; align-items: center; gap: 9px; min-height: 44px;
+  font-size: 16px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; opacity: 0;
+}
+.lp .more svg { flex: none; color: var(--green); animation: lp-nudge 1.5s ease-in-out 1.6s 5; }
+@keyframes lp-nudge { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(6px); } }
+
 /* The answer to a tap: the caption turns into a label that stays on top of the
    menu until the real one arrives, and the four squares take turns. Green, as it
    lands on a white menu on phones and on a black phone elsewhere. */
@@ -157,6 +165,7 @@ html.lp-root body { background: #FBFBF9; }
 .lp .bez, .lp .scr, .lp .stands { position: absolute; left: 0; top: 0; transform-origin: 0 0; visibility: hidden; }
 .lp .bez { z-index: 2; width: 417px; height: 876px; border-radius: 66px; background: #0c0c0c; box-shadow: 0 0 0 1.5px #3b3b3d, 0 60px 90px -30px rgba(10, 30, 22, .45); }
 .lp .scr { z-index: 4; width: 393px; height: 852px; border-radius: 55px; overflow: hidden; background: #faf8f3; }
+.lp .dark { position: absolute; left: 12px; top: 12px; width: 393px; height: 852px; border-radius: 55px; background: #1d1f1e; }
 .lp .isl { position: absolute; z-index: 9; left: 141px; top: 11px; width: 111px; height: 32px; border-radius: 20px; background: #000; }
 .lp .lay { position: absolute; inset: 0; overflow: hidden; border-radius: 55px; }
 .lp .im { position: absolute; left: 0; width: 393px; background-size: 393px auto; background-repeat: no-repeat; }
@@ -253,22 +262,40 @@ html.lp-root body { background: #FBFBF9; }
 /* ---------- sites: one page, a company, a shop. See wall.ts ---------- */
 
 .lp .sites { position: relative; margin-top: clamp(60px, 8vw, 140px); }
-.lp .zoom { height: calc(var(--unit, 100vh) * 2.1 + var(--tall, 100vh)); }
+.lp .zoom { height: calc(var(--unit, 100vh) * 2.35 + var(--tall, 100vh)); }
 .lp .sites .words { position: absolute; left: var(--pad); top: calc(50% + 20px); width: min(39vw, 640px); transform: translateY(-50%); }
 .lp .sites h2 { font-size: clamp(37px, 4.5vw, 76px); }
 .lp .sites .sub { margin-top: 22px; }
 .lp .sites ol { list-style: none; margin-top: clamp(20px, 2.6vw, 44px); }
-.lp .sites li button { display: block; width: 100%; padding: clamp(8px, .8vw, 14px) 0; text-align: left; opacity: .45; transition: opacity .35s; }
+.lp .sites li button { display: block; width: 100%; padding: clamp(8px, .8vw, 14px) 0; text-align: left; opacity: .38; transition: opacity .45s; }
 .lp .sites li button:hover, .lp .sites li button[aria-pressed="true"] { opacity: 1; }
-.lp .sites li b { display: block; font-size: clamp(23px, 2.1vw, 36px); font-weight: 700; letter-spacing: -.04em; line-height: 1.1; }
+.lp .sites li b { display: block; font-size: clamp(27px, 2.7vw, 46px); font-weight: 700; letter-spacing: -.04em; line-height: 1.1; }
 .lp .sites li span { display: block; text-wrap: balance; margin-top: 5px; max-width: 40ch; color: var(--muted); font-size: clamp(15.5px, 1.15vw, 18px); line-height: 1.4; }
+@media (min-width: 821px) {
+  /* The one in the picture steps forward, the other two stand back. */
+  .lp .sites li b { transform: scale(.76); transform-origin: 0 100%; transition: transform .6s var(--ease); }
+  .lp .sites li button[aria-pressed="true"] b { transform: none; }
+}
 .lp .wall { position: absolute; }
-.lp .ask { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
-.lp .ask p { color: var(--muted); font-size: 16px; line-height: 1.4; }
+/* The way to order one: a tile that is a button all over. It comes up into the
+   space that stays empty under the names (--spare, see scene.ts). */
+.lp .ask { position: relative; max-width: none; margin-top: calc(28px - var(--spare, 0px)); }
+.lp .write {
+  display: grid; grid-template-columns: 1fr auto; gap: clamp(40px, 4.4vw, 76px) 20px;
+  padding: clamp(22px, 2.6vw, 42px); border-radius: 28px; background: var(--green); color: #fff;
+  transition: background-color .25s var(--ease), transform .25s var(--ease);
+}
+.lp .write:hover { background: var(--green-deep); }
+.lp .write:active { transform: scale(.985); }
+.lp .write span { font-size: clamp(18px, 1.7vw, 27px); font-weight: 500; letter-spacing: -.02em; line-height: 1.3; }
+.lp .write b { grid-column: 1 / -1; grid-row: 2; font-size: clamp(38px, 8vw, 132px); font-weight: 700; letter-spacing: -.06em; line-height: .98; padding-bottom: .06em; text-wrap: balance; }
+.lp .write i { display: grid; place-items: center; width: clamp(54px, 5.4vw, 88px); aspect-ratio: 1; border-radius: 50%; background: #fff; color: var(--green); }
+.lp .write svg { width: 46%; height: 46%; transition: transform .35s var(--ease); }
+.lp .write:hover svg { transform: translate(3px, -3px); }
 
 /* ---------- apps and videos ---------- */
 
-.lp .also { padding-top: clamp(110px, 14vw, 220px); }
+.lp .also { padding-top: clamp(92px, 10vw, 170px); }
 .lp .tiles-2 { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(12px, 1.6vw, 24px); margin-top: clamp(36px, 5vw, 72px); }
 .lp .tile { position: relative; overflow: hidden; border-radius: 28px; min-height: clamp(480px, 48vw, 740px); padding: clamp(22px, 2.6vw, 42px); }
 .lp .tile h3 { font-size: clamp(28px, 3vw, 48px); }
@@ -279,6 +306,8 @@ html.lp-root body { background: #FBFBF9; }
 .lp .apps img:nth-of-type(1) { transform: translateX(-50%) translate(-62%, 14%) rotate(-7deg); }
 .lp .apps img:nth-of-type(2) { transform: translateX(-50%) translate(62%, 14%) rotate(7deg); }
 .lp .apps img:nth-of-type(3) { transform: translateX(-50%); }
+/* Until they are in view, the outer two stand behind the middle one. */
+.lp .apps:not(.fan) img:nth-of-type(1), .lp .apps:not(.fan) img:nth-of-type(2) { transform: translateX(-50%) translateY(3%); }
 .lp .vid { background: var(--green); color: #fff; }
 .lp .vid video { position: absolute; left: 50%; top: 34%; width: clamp(210px, 23vw, 350px); max-width: none; height: auto; aspect-ratio: 9 / 16; transform: translateX(-50%); border-radius: 22px; object-fit: cover; background: #E8E4D8; }
 @media (hover: hover) {
@@ -319,6 +348,7 @@ html.lp-root body { background: #FBFBF9; }
 @media (max-width: 820px) {
   .lp .nav { height: 60px; }
   .lp .wl, .lp .cap .wide { display: none; }
+  .lp .more { left: 50%; translate: -50% 0; font-size: 15px; }
   .lp .ws, .lp .cap .narrow { display: inline; }
   .lp .brand { min-height: 44px; font-size: 18px; }
   .lp .right { gap: 8px; }
@@ -355,13 +385,14 @@ html.lp-root body { background: #FBFBF9; }
   .lp .sites .words { top: var(--top); right: var(--pad); width: auto; transform: none; }
   .lp .sites h2 { font-size: var(--h2); }
   .lp .sites .sub { margin-top: var(--sub-gap); font-size: var(--sub-size); line-height: var(--sub-line); }
-  .lp .sites ol { display: grid; margin-top: var(--sub-gap); }
-  .lp .sites li { grid-area: 1 / 1; }
-  .lp .sites li button { padding: 4px 0; opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
-  .lp .sites li button[aria-pressed="true"] { visibility: visible; }
-  .lp .sites li b { font-size: 21px; }
-  .lp .sites li span { margin-top: 3px; font-size: 15px; line-height: 1.35; }
-  .lp .ask .btn { width: 100%; }
+  .lp .sites ol { position: absolute; left: 0; right: 0; display: grid; margin: 0; }
+  .lp .sites li { grid-area: 1 / 1; pointer-events: none; }
+  .lp .sites li button { padding: 0; opacity: 1; pointer-events: none; }
+  /* A layer of its own for each: iPhones left a trace of the name that had gone. */
+  .lp .sites li b, .lp .sites li span { will-change: transform, opacity; }
+  .lp .sites li b { width: max-content; padding: 9px 0 8px; font-size: clamp(23px, 7.2vw, 32px); pointer-events: auto; }
+  .lp .sites li span { margin-top: 0; font-size: 15.5px; line-height: 1.35; }
+  .lp .write b { font-size: clamp(38px, 12.6vw, 76px); }
 
   .lp .how li { grid-template-columns: 1fr; gap: 8px; padding: 16px 0; }
   .lp .how li b { font-size: clamp(42px, 13vw, 64px); }
@@ -422,7 +453,6 @@ html.lp-root body { background: #FBFBF9; }
   .lp .sites h2 { font-size: 58px; }
   .lp .sites li b { font-size: 30px; }
   .lp .sites li span { font-size: 18px; }
-  .lp .ask .btn { width: auto; }
   .lp .card .ph { min-height: 320px; }
   .lp .tile { min-height: 680px; }
   .lp .apps img { width: 230px; }
@@ -454,6 +484,7 @@ html.lp-root body { background: #FBFBF9; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .lp .more svg { animation: none; }
   html.lp-root { scroll-behavior: auto; }
   .lp .rv { opacity: 1; transform: none; transition: none; }
   .lp .sheet.rv { transform: rotate(-3.2deg); }

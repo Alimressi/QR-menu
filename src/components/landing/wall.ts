@@ -9,7 +9,7 @@
 // growing three times over would each need a layer in the phone's memory.
 
 /** Scroll positions, in window heights, where the camera stands still. */
-export const LEVELS_AT = [0, 0.95, 1.95] as const;
+export const LEVELS_AT = [0, 1.2, 2.3] as const;
 
 /** A site's share of its cell, and the roundness of its corners. In the sheet
     they are drawn with the same two numbers. */
@@ -27,7 +27,8 @@ export type Wall = {
   load(): void;
   /** The page's language changed, and the pictures with it. */
   relabel(): void;
-  /** `scrolled` in window heights, `dt` in seconds. Returns the step shown. */
+  /** `scrolled` in window heights, `dt` in seconds. Returns the step shown,
+      0 to 2, with the way between two of them. */
   draw(scrolled: number, dt: number): number;
 };
 
@@ -81,13 +82,13 @@ export function createWall(canvas: HTMLCanvasElement, changed: () => void): Wall
       if (wanted) load();
     },
     draw(scrolled, dt) {
-      const target = Math.min(2.1, Math.max(0, scrolled));
+      const target = Math.min(2.35, Math.max(0, scrolled));
       at = at < 0 || Math.abs(target - at) < 0.0004 ? target : at + (target - at) * (1 - Math.exp(-dt * 11));
 
-      const step = smooth(clamp((at - 0.15) / 0.7)) + smooth(clamp((at - 1.15) / 0.7));
-      const level = Math.round(step);
+      // Each of the three stands still for a while: there is a name to read.
+      const step = smooth(clamp((at - 0.3) / 0.7)) + smooth(clamp((at - 1.4) / 0.7));
       const key = step.toFixed(4);
-      if (!c || !pictures || side < 1 || key === drawn) return level;
+      if (!c || !pictures || side < 1 || key === drawn) return step;
       drawn = key;
 
       // How many sites fit across. Powers, so the pace feels even.
@@ -116,7 +117,7 @@ export function createWall(canvas: HTMLCanvasElement, changed: () => void): Wall
       whole(pictures.site, middle);
       whole(pictures.shop, middle + cell);
 
-      return level;
+      return step;
     },
   };
 }

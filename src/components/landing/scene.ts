@@ -16,6 +16,8 @@ import { LEVELS_AT, createWall } from "./wall";
 const END = 4.75;
 /** Seconds from a tap on the code to a finished menu. */
 const OPENING = 0.95;
+/** Where the first screen leads: the menu has landed, its words are there. */
+const NEXT = 1.2;
 /** A phone or a narrow tablet: text on top, picture underneath. */
 const NARROW = 820;
 
@@ -39,6 +41,8 @@ export type Scene = {
   show(look: keyof typeof LOOKS): void;
   /** Scrolls to one page, a company's site or a shop: 0, 1 or 2. */
   zoom(level: number): void;
+  /** Scrolls on from the first screen, to the menu on the phone. */
+  next(): void;
   /** The code was tapped: it becomes the menu. Resolves when the menu is there. */
   open(x: number, y: number): Promise<void>;
   /** Back to the code, if the menu never came. */
@@ -60,6 +64,7 @@ export function createScene(root: HTMLElement, rows: QrRows): Scene {
   const plate = one("plate");
   const codeLink = one("code-link");
   const caption = one("caption");
+  const more = one("more");
   const canvas = one("tiles") as HTMLCanvasElement;
   const bezel = one("bezel");
   const flood = one("flood");
@@ -78,7 +83,11 @@ export function createScene(root: HTMLElement, rows: QrRows): Scene {
   const how = one("how");
   const sites = one("sites");
   const sitesWords = one("sites-words");
-  const levels = Array.from(one("levels").querySelectorAll("button"));
+  const levelList = one("levels");
+  const levels = Array.from(levelList.querySelectorAll("button"));
+  const levelNames = levels.map((e) => e.querySelector("b") as HTMLElement);
+  const levelNotes = levels.map((e) => e.querySelector("span") as HTMLElement);
+  const apps = root.querySelector(".apps");
   const trio = one("trio");
   const steps = Array.from(how.querySelectorAll("li"));
   const video = root.querySelector("video");
@@ -112,9 +121,12 @@ export function createScene(root: HTMLElement, rows: QrRows): Scene {
   let narrow = false;
   let begun = false;
   const code = { x: 0, y: 0, size: 0 };
-  const phone = { x: 0, y: 0, height: 0, k: 1 };
+  /** `from` is where its top edge waits, just in sight, to be scrolled up. */
+  const phone = { x: 0, y: 0, height: 0, k: 1, from: 0 };
   const stand = { height: 0, k: 1 };
   const looksText = { top: 0, height: 0 };
+  /** On a phone the names of the three sizes stand in one row, side by side. */
+  let nameAt = [0, 0, 0];
 
   function measure() {
     const rule = ruler.offsetHeight;
@@ -154,8 +166,21 @@ export function createScene(root: HTMLElement, rows: QrRows): Scene {
     if (narrow) {
       // Whatever room the words leave is the picture's, so the two never meet.
       const textEnd = bottom(words[0]);
-      const free = room - textEnd - 44;
-      code.size = clamp((free - 24) / 1.24, 120, Math.min(width * 0.68, 440));
+      const peek = clamp(room * 0.055, 22, 46);
+      more.style.display = "";
+      phone.from = room - peek;
+      more.style.top = `${phone.from - more.offsetHeight - 4}px`;
+      let free = more.offsetTop - textEnd - 40;
+      const fits = () => clamp((free - 24) / 1.24, 120, Math.min(width * 0.68, 440));
+      code.size = fits();
+      // The smallest phones: a code too small to scan is worse than no hint, and
+      // the phone at the bottom says the same without words.
+      const tight = code.size < 136;
+      if (tight) {
+        more.style.display = "none";
+        free = phone.from - textEnd - 44;
+        code.size = fits();
+      }
       code.x = width / 2;
       code.y = textEnd + 16 + (free - 16) / 2;
 
@@ -167,6 +192,10 @@ export function createScene(root: HTMLElement, rows: QrRows): Scene {
       code.size = Math.min(height * (low ? 0.48 : 0.56), width * 0.33, 560);
       code.x = width * 0.735;
       code.y = height * (low ? 0.53 : 0.5);
+      // On a phone's side there is no room for a hint, and none is needed.
+      phone.from = low ? height + 40 : room - clamp(room * 0.07, 36, 72);
+      more.style.display = low ? "none" : "";
+      more.style.top = `${room - more.offsetHeight - 26}px`;
 
       phone.height = Math.min(height * 0.84, height - (low ? 84 : 120), width * 0.62, 860);
       phone.x = width * 0.735;
@@ -183,17 +212,36 @@ export function createScene(root: HTMLElement, rows: QrRows): Scene {
     // The wall of pages: a square under its words, or to the right of them.
     const edge = sitesWords.offsetLeft;
     if (narrow) {
-      const top = bottom(sitesWords) + 18;
-      const side = Math.min(width - 2 * edge, room - top - 18);
-      // On a tall phone the square stops at the edges; share out what is left.
-      const spare = room - top - 18 - side;
-      const down = Math.min(spare * 0.3, 40);
+      // The eye is on the picture, so its name goes right under it.
+      const top = bottom(sitesWords) + 16;
+      const under = 4 + levelList.offsetHeight;
+      // On a tall phone the square stops at the edges; all of it moves down.
+      const fit = (space: number) => {
+        const side = Math.min(width - 2 * edge, space - top - under - 14);
+        return { side, down: Math.min((space - top - side - under - 14) * 0.45, 90) };
+      };
+      const { side, down } = fit(room);
+      // What stays empty below the names is given to the button that follows.
+      const full = fit(height);
+      root.style.setProperty("--spare", `${height - top - full.down - full.side - under}px`);
       sitesWords.style.translate = `0 ${down}px`;
-      wall.place(width / 2, top + down + (spare - down) * 0.4 + side / 2, side);
+      levelList.style.top = `${top + side + 4 - sitesWords.offsetTop}px`;
+      wall.place(width / 2, top + down + side / 2, side);
+
+      let x = 0;
+      nameAt = levelNames.map((e) => {
+        const start = x;
+        x += e.offsetWidth + 24;
+        return start;
+      });
     } else {
       const side = Math.min(room - (low ? 76 : 150), width * 0.47, 860);
-      sitesWords.style.translate = "";
-      wall.place(width - edge - side / 2, room / 2 + (low ? 22 : 30), side);
+      sitesWords.style.translate = levelList.style.top = "";
+      for (const e of [...levelNames, ...levelNotes]) e.style.transform = e.style.opacity = e.style.visibility = "";
+      const middle = room / 2 + (low ? 22 : 30);
+      wall.place(width - edge - side / 2, middle, side);
+      const end = Math.max(middle + side / 2, sitesWords.offsetTop + sitesWords.offsetHeight / 2);
+      root.style.setProperty("--spare", `${Math.max(0, height - end - 16)}px`);
     }
 
     const quiet = (code.size * 3) / 25;
@@ -253,10 +301,13 @@ export function createScene(root: HTMLElement, rows: QrRows): Scene {
     const px = mix(phone.x, narrow ? Math.max(width * 0.36, 208 * k + 12) : width * 0.655, aside);
     const left = px - 208.5 * k;
     const top = phone.y - 438 * k;
-    const rise = Math.max(span(at, 0.2, 0.64, out), full ? 0 : span(opened, 0.05, 0.75, out));
-    const shown = flat ? span(at, 0.3, 0.56) : rise;
+    const settle = out(intro);
+    // It answers the very first bit of scrolling: the page goes on down there.
+    const rise = Math.max(span(at, 0, 0.64), full ? 0 : span(opened, 0.05, 0.75, out));
+    const wait = phone.from + (1 - settle) * 90;
+    const shown = flat ? span(at, 0.3, 0.56) : 1;
 
-    bezel.style.transform = `translate(${left}px, ${top + (flat ? 0 : (1 - rise) * (height - top + 40))}px) scale(${k})`;
+    bezel.style.transform = `translate(${left}px, ${top + (flat ? 0 : (1 - rise) * (wait - top))}px) scale(${k})`;
     bezel.style.visibility = shown > 0 ? "visible" : "hidden";
     bezel.style.opacity = screen.style.opacity = flat ? String(shown) : "1";
 
@@ -300,7 +351,7 @@ export function createScene(root: HTMLElement, rows: QrRows): Scene {
     fade(words[3], in3, (1 - in3) * d);
 
     // The white card under the code.
-    const settle = out(intro);
+    fade(more, opening ? 0 : (1 - span(at, 0.02, 0.14)) * settle);
     fade(caption, opening ? 1 : (1 - span(at, 0.04, 0.2)) * settle);
     codeLink.style.display = at < 0.1 ? "" : "none";
     const flatten = 1 - span(at, 0, 0.25);
@@ -352,6 +403,24 @@ export function createScene(root: HTMLElement, rows: QrRows): Scene {
     root.dataset.tiles = "on";
   }
 
+  /** The row of names goes sideways exactly as the picture changes: the one on
+      the left is what is seen, the next one waits at the edge of the screen. */
+  function nameTheSize(step: number) {
+    const i = Math.min(1, Math.floor(step));
+    const x = mix(nameAt[i], nameAt[i + 1], step - i);
+    levels.forEach((_, n) => {
+      const off = n - step;
+      levelNames[n].style.transform = `translateX(${nameAt[n] - x}px)`;
+      const shown = off < 0 ? clamp(1 + off * 1.4) : mix(1, 0.36, clamp(off));
+      levelNames[n].style.opacity = String(shown);
+      levelNames[n].style.visibility = shown ? "visible" : "hidden";
+      levelNotes[n].style.transform = `translateX(${off * 60}px)`;
+      const seen = clamp(1 - Math.abs(off) * 2.4);
+      levelNotes[n].style.opacity = String(seen);
+      levelNotes[n].style.visibility = seen ? "visible" : "hidden";
+    });
+  }
+
   const onScreen = new Set<Element>();
 
   function frame(now: number) {
@@ -397,8 +466,9 @@ export function createScene(root: HTMLElement, rows: QrRows): Scene {
     }
 
     if (onScreen.has(sites)) {
-      const level = wall.draw(-sites.getBoundingClientRect().top / unit, still ? 1 : dt);
-      levels.forEach((e, i) => e.setAttribute("aria-pressed", String(i === level)));
+      const step = wall.draw(-sites.getBoundingClientRect().top / unit, still ? 1 : dt);
+      levels.forEach((e, i) => e.setAttribute("aria-pressed", String(i === Math.round(step))));
+      if (narrow) nameTheSize(step);
     }
 
     raf = onScreen.size ? requestAnimationFrame(frame) : 0;
@@ -475,6 +545,9 @@ export function createScene(root: HTMLElement, rows: QrRows): Scene {
   observeOne(sites, "150% 0px", (inView) => {
     if (inView) wall.load();
   });
+
+  // Three phones come out from behind one another, once, when they are in view.
+  if (apps) observeOne(apps, "0px 0px -50% 0px", (inView) => inView && apps.classList.add("fan"));
 
   observeOne(stage, "-72px 0px 0px 0px", (inView) => nav.classList.toggle("solid", !inView));
 
@@ -623,6 +696,12 @@ export function createScene(root: HTMLElement, rows: QrRows): Scene {
     zoom(level) {
       scrollTo({
         top: sites.getBoundingClientRect().top + scrollY + LEVELS_AT[level] * unit,
+        behavior: still ? "auto" : "smooth",
+      });
+    },
+    next() {
+      scrollTo({
+        top: stage.getBoundingClientRect().top + scrollY + NEXT * unit,
         behavior: still ? "auto" : "smooth",
       });
     },

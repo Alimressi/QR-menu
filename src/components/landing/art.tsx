@@ -89,6 +89,17 @@ export function PhoneScreens() {
   );
 }
 
+/** The phone before the menu lands on it. Its top edge alone has to be enough
+    to tell that it is a phone. */
+export function DarkPhone() {
+  return (
+    <div className="dark">
+      <StatusBar color="#f4f3ee" />
+      <div className="isl" />
+    </div>
+  );
+}
+
 const STANDS = [
   { card: "#0f4a37", text: "#e9d9a6", plate: "#f6efdc", code: "#0f3a2b", front: "#0a3526", lip: "#1b6049" },
   { card: "#ee4a22", text: "#fff", plate: "#fff", code: "#3a1208", front: "#a92e0f", lip: "#ff7a52" },
