@@ -204,7 +204,7 @@ html.lp-root body { background: #FBFBF9; }
 .lp .l3 button[aria-pressed="true"] { background: var(--ink); color: #fff; }
 .lp .card h3 { margin-top: clamp(20px, 2.4vw, 36px); font-size: clamp(26px, 2.5vw, 40px); line-height: 1.05; }
 .lp .card .ds { margin-top: 10px; color: var(--muted); font-size: 16px; line-height: 1.4; }
-.lp .card .pr { display: flex; overflow: hidden; margin-top: auto; padding-top: 22px; font-weight: 700; font-size: clamp(38px, 4vw, 62px); letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
+.lp .card .pr { display: flex; overflow: hidden; margin-top: auto; padding-top: 22px; font-weight: 700; font-size: clamp(38px, 4vw, 62px); letter-spacing: -.05em; line-height: 1; }
 .lp .card .pr span { display: inline-block; animation: lp-roll .42s var(--ease); }
 .lp .card .pr i { align-self: center; margin-left: .22em; font-family: var(--plain); font-style: normal; font-size: .8em; }
 @keyframes lp-roll { from { opacity: 0; transform: translateY(calc(var(--turn) * 100%)); } }

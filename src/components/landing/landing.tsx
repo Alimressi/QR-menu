@@ -300,12 +300,11 @@ export function Landing({ qr, fontClass }: { qr: QrRows; fontClass: string }) {
               <h3>{copy.videos}</h3>
               <p>{copy.videosNote}</p>
               <video
-                src={`/landing/reel-${lang}.mp4`}
+                data-src={`/landing/reel-${lang}.mp4`}
                 poster={`/landing/reel-${lang}.webp`}
                 muted
                 loop
                 playsInline
-                preload="none"
                 aria-hidden
                 tabIndex={-1}
               />

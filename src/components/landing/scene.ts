@@ -395,17 +395,55 @@ export function createScene(root: HTMLElement, rows: QrRows): Scene {
   root.querySelectorAll(".rv").forEach((e) => reveal.observe(e));
   observers.push(reveal);
 
+  // Safari plays a clip only from a server that can send it in pieces, and this
+  // one always sends the whole file. So the page fetches it and plays its copy.
   let videoInView = false;
-  const playVideo = () => {
-    if (!video) return;
-    if (videoInView && !still) void video.play().catch(() => {});
-    else video.pause();
+  let clip = { source: "", url: "" };
+
+  const dropClip = () => {
+    if (clip.url) URL.revokeObjectURL(clip.url);
+    clip = { source: "", url: "" };
   };
+
+  async function playVideo() {
+    if (!video) return;
+
+    const source = video.dataset.src ?? "";
+    if (clip.source !== source) {
+      dropClip();
+      // Back to the poster, which is already in the new language.
+      video.removeAttribute("src");
+      video.load();
+    }
+    if (!videoInView || still) {
+      video.pause();
+      return;
+    }
+
+    try {
+      if (!clip.source) {
+        clip.source = source;
+        const response = await fetch(source, { signal: gone.signal });
+        if (!response.ok) throw new Error(`Clip: ${response.status}`);
+        const url = URL.createObjectURL(await response.blob());
+        if (clip.source !== source || gone.signal.aborted) {
+          URL.revokeObjectURL(url);
+          return;
+        }
+        clip.url = url;
+        video.src = url;
+      }
+      if (clip.url && videoInView) await video.play();
+    } catch {
+      // Not loaded, or the phone is saving power: the poster stays.
+      if (!clip.url && clip.source === source) clip.source = "";
+    }
+  }
   if (video) {
     observe(
       ([entry]) => {
         videoInView = entry.isIntersecting;
-        playVideo();
+        void playVideo();
       },
       {},
       video,
@@ -461,7 +499,7 @@ export function createScene(root: HTMLElement, rows: QrRows): Scene {
       layout();
       wake();
       // Each language has its own clip, and a new source starts out paused.
-      playVideo();
+      void playVideo();
     },
     show(look) {
       scrollTo({
@@ -474,6 +512,7 @@ export function createScene(root: HTMLElement, rows: QrRows): Scene {
       cancelAnimationFrame(raf);
       raf = 0;
       observers.forEach((observer) => observer.disconnect());
+      dropClip();
       document.documentElement.classList.remove("lp-root");
     },
   };
