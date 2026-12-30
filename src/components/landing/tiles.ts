@@ -17,7 +17,7 @@ const SCREEN_H = 852;
 const VERTEX = `#version 300 es
 precision highp float;
 in vec2 corner; in vec2 module; in vec2 piece; in vec4 seed;
-uniform vec2 uView, uTilt; uniform vec3 uCode, uMouse; uniform vec4 uScreen; uniform float uT, uShadow;
+uniform vec2 uView, uTilt; uniform vec3 uCode, uMouse, uTap; uniform vec4 uScreen; uniform float uT, uShadow;
 out vec2 vUv, vCorner; out float vFace, vInk, vLight, vShade;
 const vec2 GRID = vec2(${COLS}., ${ROWS}.); const float PI = 3.14159265;
 vec3 tilt(vec3 v, vec2 t) {
@@ -27,7 +27,9 @@ vec3 tilt(vec3 v, vec2 t) {
 }
 void main() {
   float r = seed.y, r2 = fract(r * 7.31);
-  float t = clamp((uT - seed.z * .5) / .5, 0., 1.);
+  // The queue: from the far corner, or outwards from where the code was tapped.
+  float turn = mix(seed.z, min(.66 * length(module - uTap.xy) / 24. + .34 * r2, 1.), uTap.z);
+  float t = clamp((uT - turn * .5) / .5, 0., 1.);
   t = t * t * t * (t * (t * 6. - 15.) + 10.);
   float bow = sin(PI * t);
   // From: a module of the code, pushed up a little where the mouse is.
@@ -96,7 +98,7 @@ void main() {
 }`;
 
 const ATTRIBUTES = ["corner", "module", "piece", "seed"] as const;
-const UNIFORMS = ["uView", "uTilt", "uCode", "uMouse", "uScreen", "uT", "uShadow"] as const;
+const UNIFORMS = ["uView", "uTilt", "uCode", "uMouse", "uTap", "uScreen", "uT", "uShadow"] as const;
 
 export type TileFrame = {
   width: number;
@@ -106,6 +108,8 @@ export type TileFrame = {
   code: [number, number, number];
   /** Pointer position and how strongly it lifts the tiles. */
   mouse: [number, number, number];
+  /** Where the code was tapped, in modules from its centre, and 1 once it was. */
+  tap: [number, number, number];
   /** Left, top, width, height of the phone's screen. */
   screen: [number, number, number, number];
   /** 0 is the code, 1 is the menu. */
@@ -206,6 +210,7 @@ export function createTiles(gl: WebGL2RenderingContext, rows: QrRows, menu: TexI
       gl.uniform2f(at.uTilt, ...frame.tilt);
       gl.uniform3f(at.uCode, ...frame.code);
       gl.uniform3f(at.uMouse, ...frame.mouse);
+      gl.uniform3f(at.uTap, ...frame.tap);
       gl.uniform4f(at.uScreen, ...frame.screen);
       gl.uniform1f(at.uT, frame.t);
 

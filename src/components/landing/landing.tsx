@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { type CSSProperties, Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
+import { type CSSProperties, Fragment, type MouseEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { PhoneScreens, QrCode, type QrRows, TableStands } from "./art";
 import { COPY, LANGS, type Lang, isLang } from "./copy";
 import { type Scene, createScene } from "./scene";
@@ -11,7 +12,6 @@ import { type Scene, createScene } from "./scene";
 const WHATSAPP = "https://wa.me/994777171131";
 const INSTAGRAM = "https://www.instagram.com/alimran.ask/";
 const DEMO = "/lumiere";
-const CLIENT = "/gamepoint";
 
 /* ---------- the language lives in the address ----------
 
@@ -51,6 +51,17 @@ function LanguageButtons({ value, onChange }: { value: Lang; onChange: (lang: La
       {lang.toUpperCase()}
     </button>
   ));
+}
+
+function Mark() {
+  return (
+    <span className="mark" aria-hidden>
+      <i />
+      <i />
+      <i />
+      <i />
+    </span>
+  );
 }
 
 function PaperMenu({ sheet }: { sheet: (typeof COPY)[Lang]["sheet"] }) {
@@ -147,11 +158,57 @@ export function Landing({ qr, fontClass }: { qr: QrRows; fontClass: string }) {
     scene.current?.relayout();
   }, [lang]);
 
-  const whatsapp = {
-    href: `${WHATSAPP}?text=${encodeURIComponent(copy.greeting)}`,
+  // The menu takes a moment to arrive, longer on a phone's network. The code
+  // answers the tap at once and turns into the menu while the real one loads.
+  const router = useRouter();
+  const [opening, setOpening] = useState(false);
+
+  const openDemo = async (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (opening) return;
+
+    setOpening(true);
+    router.prefetch(DEMO);
+    await scene.current?.open(event.clientX, event.clientY);
+    router.push(DEMO);
+  };
+
+  useEffect(() => {
+    if (!opening) return;
+    const giveUp = () => {
+      scene.current?.close();
+      setOpening(false);
+    };
+    // No answer, or the page brought back as it was left: show the code again.
+    const timer = setTimeout(giveUp, 12_000);
+    window.addEventListener("pageshow", giveUp);
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("pageshow", giveUp);
+    };
+  }, [opening]);
+
+  // The demo is a few kilobytes: once the page has settled, bring it along, so
+  // that a tap waits for the animation and not for the network.
+  useEffect(() => {
+    const timer = setTimeout(() => router.prefetch(DEMO), 2000);
+    return () => clearTimeout(timer);
+  }, [router]);
+
+  const demo = {
+    href: DEMO,
+    prefetch: false,
+    onPointerDown: () => router.prefetch(DEMO),
+    onClick: openDemo,
+  };
+
+  const whatsapp = (greeting = copy.greeting) => ({
+    href: `${WHATSAPP}?text=${encodeURIComponent(greeting)}`,
     target: "_blank",
     rel: "noreferrer",
-  };
+  });
 
   const looks = (hiddenCopy: boolean) => (
     <>
@@ -170,21 +227,18 @@ export function Landing({ qr, fontClass }: { qr: QrRows; fontClass: string }) {
 
   return (
     <div ref={root} className={`lp ${fontClass}`} lang={lang}>
+      <i className="ruler" data-s="ruler" aria-hidden />
+
       <header className="nav" data-s="nav">
         <a className="brand" href="#top" aria-label="QR Menu">
-          <span className="mark" aria-hidden>
-            <i />
-            <i />
-            <i />
-            <i />
-          </span>
+          <Mark />
           <span className="bt">QR Menu</span>
         </a>
         <div className="right">
           <div className="langs">
             <LanguageButtons value={lang} onChange={writeLanguage} />
           </div>
-          <a className="btn main" {...whatsapp}>
+          <a className="btn main" {...whatsapp()}>
             <span className="wl">{copy.write}</span>
             <span className="ws">WhatsApp</span>
           </a>
@@ -202,6 +256,7 @@ export function Landing({ qr, fontClass }: { qr: QrRows; fontClass: string }) {
               <QrCode rows={qr} color="#15130E" accent="#0E6B4A" />
             </div>
             <div className="bez" data-s="bezel" />
+            <div className="flood" data-s="flood" />
             <canvas className="tiles" data-s="tiles" aria-hidden />
             <div className="scr" data-s="screen-frame" aria-hidden>
               <PhoneScreens />
@@ -210,20 +265,29 @@ export function Landing({ qr, fontClass }: { qr: QrRows; fontClass: string }) {
               <TableStands rows={qr} />
             </div>
 
-            <Link className="qrlink" data-s="code-link" href={DEMO} prefetch={false} aria-label={copy.tapCode} />
-            <p className="cap" data-s="caption">
-              <span className="wide">{copy.pointCamera}</span>
-              <span className="narrow">{copy.tapCode}</span>
+            <Link className="qrlink" data-s="code-link" aria-label={copy.tapCode} {...demo} />
+            <p className="cap" data-s="caption" role="status">
+              {opening ? (
+                <span className="busy">
+                  <Mark />
+                  {copy.opening}
+                </span>
+              ) : (
+                <>
+                  <span className="wide">{copy.pointCamera}</span>
+                  <span className="narrow">{copy.tapCode}</span>
+                </>
+              )}
             </p>
 
             <div className="copy first" data-s="words-0">
               <h1>{copy.title}</h1>
               <p className="sub">{copy.lead}</p>
               <div className="cta">
-                <a className="btn main" {...whatsapp}>
+                <a className="btn main" {...whatsapp()}>
                   {copy.write}
                 </a>
-                <Link className="btn line" href={DEMO} prefetch={false}>
+                <Link className="btn line" {...demo}>
                   {copy.demo}
                 </Link>
               </div>
@@ -258,22 +322,6 @@ export function Landing({ qr, fontClass }: { qr: QrRows; fontClass: string }) {
           <p className="note rv">{copy.ordering}</p>
         </section>
 
-        <section className="client wrap">
-          <div className="gp rv">
-            <h2>GamePoint</h2>
-            <div className="about">
-              <p>{copy.real}</p>
-              <Link className="btn light" href={CLIENT} prefetch={false}>
-                {copy.realOpen}
-              </Link>
-            </div>
-            <div className="phones" aria-hidden>
-              <Image src="/landing/gamepoint-top.webp" alt="" width={786} height={1704} />
-              <Image src="/landing/gamepoint-burgers.webp" alt="" width={786} height={1704} />
-            </div>
-          </div>
-        </section>
-
         <section className="how wrap" data-s="how">
           <h2>{copy.how}</h2>
           <ol>
@@ -284,6 +332,40 @@ export function Landing({ qr, fontClass }: { qr: QrRows; fontClass: string }) {
               </li>
             ))}
           </ol>
+        </section>
+
+        <section className="sites">
+          <div className="zoom" data-s="sites">
+            <div className="pin">
+              <div className="words" data-s="sites-words">
+                <h2>{copy.sites}</h2>
+                <p className="sub">{copy.sitesNote}</p>
+                <ol data-s="levels">
+                  {copy.levels.map(([name, detail], i) => (
+                    <li key={i}>
+                      <button type="button" onClick={() => scene.current?.zoom(i)}>
+                        <b>{name}</b>
+                        <span>{detail}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+              <canvas
+                className="wall"
+                data-s="wall"
+                data-lang={lang}
+                role="img"
+                aria-label={copy.sitesPicture}
+              />
+            </div>
+          </div>
+          <div className="ask wrap">
+            <a className="btn main" {...whatsapp(copy.sitesGreeting)}>
+              {copy.write}
+            </a>
+            <p>{copy.sitesExample}</p>
+          </div>
         </section>
 
         <section className="also wrap">
@@ -316,7 +398,7 @@ export function Landing({ qr, fontClass }: { qr: QrRows; fontClass: string }) {
           <div>
             <h2 className="rv">{copy.offer}</h2>
             <div className="cta rv">
-              <a className="btn main" {...whatsapp}>
+              <a className="btn main" {...whatsapp()}>
                 {copy.write}
               </a>
             </div>

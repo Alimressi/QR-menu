@@ -20,7 +20,6 @@ html.lp-root body { background: #FBFBF9; }
   --green-deep: #0B573C;
   --soft: #E6F0EB;
   --red: #CF3A18;
-  --night: #07070D;
   --pad: clamp(20px, 4.6vw, 72px);
   --ease: cubic-bezier(.16, 1, .3, 1);
   --plain: "Helvetica Neue", Arial, sans-serif;
@@ -56,8 +55,6 @@ html.lp-root body { background: #FBFBF9; }
 .lp .btn.main:hover { background: var(--green-deep); }
 .lp .btn.line { border: 1.5px solid rgba(21, 19, 14, .24); }
 .lp .btn.line:hover { border-color: var(--ink); }
-.lp .btn.light { background: #fff; color: var(--ink); }
-.lp .btn.light:hover { background: #E9E9F4; }
 .lp .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
 
 /* ---------- top bar ---------- */
@@ -87,10 +84,12 @@ html.lp-root body { background: #FBFBF9; }
 
 /* ---------- the stage: the page scrolls, this stays ----------
 
-   4.75 windows of story plus the one it is seen through. END in scene.ts. */
+   4.75 windows of story plus the one it is seen through. END in scene.ts,
+   which also fixes both heights: a phone's window changes while it scrolls. */
 
-.lp .stage { position: relative; height: 575vh; }
-.lp .pin { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; }
+.lp .ruler { position: fixed; left: 0; top: 0; width: 0; height: 100vh; visibility: hidden; pointer-events: none; }
+.lp .stage { position: relative; height: calc(var(--unit, 100vh) * 4.75 + var(--tall, 100vh)); }
+.lp .pin { position: sticky; top: 0; height: var(--tall, 100vh); overflow: hidden; }
 .lp .bg { position: absolute; inset: 0; clip-path: inset(100% 0 0 0); }
 .lp .bg-green { background: var(--green); }
 .lp .bg-red { background: var(--red); }
@@ -105,8 +104,28 @@ html.lp-root body { background: #FBFBF9; }
 .lp .plate svg { position: absolute; left: 9.677%; top: 9.677%; width: 80.645%; height: 80.645%; }
 .lp[data-tiles] .plate svg { visibility: hidden; }
 .lp .qrlink { position: absolute; z-index: 6; border-radius: 26px; }
+/* No waiting for a second tap: the answer has to come at once. */
+.lp a, .lp button { touch-action: manipulation; }
 .lp .cap { position: absolute; z-index: 5; text-align: center; color: var(--muted); font-size: 16px; line-height: 1.35; opacity: 0; }
 .lp .cap .narrow { display: none; }
+
+/* The answer to a tap: the caption turns into a label that stays on top of the
+   menu until the real one arrives, and the four squares take turns. Green, as it
+   lands on a white menu on phones and on a black phone elsewhere. */
+.lp .flood { position: absolute; z-index: 2; inset: 0; background: #faf8f3; opacity: 0; pointer-events: none; }
+.lp .cap .busy {
+  display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 22px 0 18px; border-radius: 99px;
+  background: var(--green); color: #fff; font-weight: 600; font-size: 16px; transform: translateY(-40%); animation: lp-label .35s var(--ease);
+}
+.lp .busy .mark { width: 18px; height: 18px; gap: 2px; }
+.lp .busy .mark i { background: #fff; opacity: .28; animation: lp-turn 1s infinite; }
+.lp .busy .mark i:nth-child(2) { animation-delay: .25s; }
+.lp .busy .mark i:nth-child(4) { animation-delay: .5s; }
+.lp .busy .mark i:nth-child(3) { animation-delay: .75s; }
+.lp .nav { transition: color .3s, opacity .25s; }
+.lp[data-opening="full"] .nav { opacity: 0; }
+@keyframes lp-label { from { opacity: 0; transform: translateY(-40%) scale(.85); } }
+@keyframes lp-turn { 0%, 30% { opacity: 1; } 60%, 100% { opacity: .28; } }
 
 .lp .copy {
   position: absolute; z-index: 5; left: var(--pad); top: 50%; width: min(44vw, 800px);
@@ -216,24 +235,6 @@ html.lp-root body { background: #FBFBF9; }
 .lp .ctl button:active { transform: scale(.9); }
 .lp .note { margin-top: clamp(40px, 5vw, 76px); max-width: 30ch; font-size: clamp(22px, 2.2vw, 34px); font-weight: 600; letter-spacing: -.03em; line-height: 1.2; text-wrap: balance; }
 
-/* ---------- a real client, in the client's own colours ---------- */
-
-.lp .client { padding-top: clamp(90px, 11vw, 180px); }
-.lp .gp {
-  position: relative; container-type: inline-size; overflow: hidden; border-radius: 28px;
-  min-height: clamp(560px, 54vw, 830px); padding: clamp(24px, 3.4vw, 56px); background: var(--night); color: #fff;
-}
-.lp .gp h2 { font-size: 90px; font-size: 14.6cqw; letter-spacing: -.065em; line-height: .9; margin-left: -.04em; white-space: nowrap; }
-.lp .gp .about { position: absolute; left: clamp(24px, 3.4vw, 56px); bottom: clamp(24px, 3.4vw, 56px); width: min(36%, 420px); }
-.lp .gp .about p { font-size: clamp(17px, 1.5vw, 23px); line-height: 1.4; letter-spacing: -.01em; color: rgba(255, 255, 255, .86); text-wrap: pretty; }
-.lp .gp .btn { margin-top: 26px; }
-.lp .gp .phones img {
-  position: absolute; width: 25cqw; height: auto; border-radius: 3.4cqw; border: .72cqw solid #15151d;
-  box-shadow: 0 0 0 1.5px #34344a, 0 40px 80px -20px #000;
-}
-.lp .gp .phones img:first-child { left: 44%; top: 28%; }
-.lp .gp .phones img:last-child { left: 71.5%; top: 38%; }
-
 /* ---------- how it goes ---------- */
 
 .lp .how { padding-top: clamp(100px, 12vw, 200px); }
@@ -248,6 +249,22 @@ html.lp-root body { background: #FBFBF9; }
   -webkit-background-clip: text; background-clip: text;
 }
 .lp .how li span { padding-bottom: 1.1vw; color: var(--muted); font-size: clamp(16px, 1.3vw, 20px); line-height: 1.4; }
+
+/* ---------- sites: one page, a company, a shop. See wall.ts ---------- */
+
+.lp .sites { position: relative; margin-top: clamp(60px, 8vw, 140px); }
+.lp .zoom { height: calc(var(--unit, 100vh) * 2.1 + var(--tall, 100vh)); }
+.lp .sites .words { position: absolute; left: var(--pad); top: calc(50% + 20px); width: min(39vw, 640px); transform: translateY(-50%); }
+.lp .sites h2 { font-size: clamp(37px, 4.5vw, 76px); }
+.lp .sites .sub { margin-top: 22px; }
+.lp .sites ol { list-style: none; margin-top: clamp(20px, 2.6vw, 44px); }
+.lp .sites li button { display: block; width: 100%; padding: clamp(8px, .8vw, 14px) 0; text-align: left; opacity: .45; transition: opacity .35s; }
+.lp .sites li button:hover, .lp .sites li button[aria-pressed="true"] { opacity: 1; }
+.lp .sites li b { display: block; font-size: clamp(23px, 2.1vw, 36px); font-weight: 700; letter-spacing: -.04em; line-height: 1.1; }
+.lp .sites li span { display: block; text-wrap: balance; margin-top: 5px; max-width: 40ch; color: var(--muted); font-size: clamp(15.5px, 1.15vw, 18px); line-height: 1.4; }
+.lp .wall { position: absolute; }
+.lp .ask { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
+.lp .ask p { color: var(--muted); font-size: 16px; line-height: 1.4; }
 
 /* ---------- apps and videos ---------- */
 
@@ -312,13 +329,19 @@ html.lp-root body { background: #FBFBF9; }
   .lp .nav.past .langs { margin: 0; }
   .lp .nav.past .bt { display: none; }
 
-  .lp .copy { top: 74px; right: var(--pad); width: auto; transform: translateY(var(--dy, 0px)); }
-  .lp .copy h2 { font-size: clamp(32px, 9vw, 44px); }
-  .lp .copy .sub { margin-top: 12px; font-size: 16.5px; line-height: 1.4; }
-  .lp .cta { gap: 8px; margin-top: 18px; }
-  .lp .copy .btn { flex: 1 1 auto; min-height: 50px; padding: 0 13px; font-size: 15px; }
-  .lp .sw { gap: 7px; margin-top: 18px; }
-  .lp .sw button { gap: 7px; padding: 0 13px 0 9px; font-size: 14.5px; }
+  /* The sizes that a short window changes, just below. */
+  .lp {
+    --top: 74px; --h1: clamp(37px, 4.5vw, 76px); --h2: clamp(32px, 9vw, 44px); --sub-size: 16.5px; --sub-line: 1.4;
+    --sub-gap: 12px; --cta-gap: 18px; --btn: 50px; --sw-gap: 18px; --sw: 48px;
+  }
+  .lp h1 { font-size: var(--h1); }
+  .lp .copy { top: var(--top); right: var(--pad); width: auto; transform: translateY(var(--dy, 0px)); }
+  .lp .copy h2 { font-size: var(--h2); }
+  .lp .copy .sub { margin-top: var(--sub-gap); font-size: var(--sub-size); line-height: var(--sub-line); }
+  .lp .cta { gap: 8px; margin-top: var(--cta-gap); }
+  .lp .copy .btn { flex: 1 1 auto; min-height: var(--btn); padding: 0 13px; font-size: 15px; }
+  .lp .sw { gap: 7px; margin-top: var(--sw-gap); }
+  .lp .sw button { gap: 7px; min-height: var(--sw); padding: 0 13px 0 9px; font-size: 14.5px; }
   .lp .sw i { width: 20px; height: 20px; }
 
   .lp .duel { grid-template-columns: 1fr; gap: 44px; }
@@ -327,14 +350,18 @@ html.lp-root body { background: #FBFBF9; }
   .lp .card .ph { min-height: 210px; }
   .lp .card .pr { padding-top: 20px; }
 
-  .lp .gp { min-height: 0; padding: 26px 22px 0; }
-  .lp .gp h2 { font-size: 56px; font-size: 18.6cqw; }
-  .lp .gp .about { position: static; width: auto; margin-top: 18px; }
-  .lp .gp .btn { margin-top: 20px; }
-  .lp .gp .phones { position: relative; height: 104cqw; margin-top: 34px; }
-  .lp .gp .phones img { width: 50cqw; border-radius: 6.6cqw; border-width: 1.4cqw; }
-  .lp .gp .phones img:first-child { left: -4cqw; top: 0; }
-  .lp .gp .phones img:last-child { left: 45cqw; top: 16cqw; }
+
+  /* One step at a time under the heading, and the square below. */
+  .lp .sites .words { top: var(--top); right: var(--pad); width: auto; transform: none; }
+  .lp .sites h2 { font-size: var(--h2); }
+  .lp .sites .sub { margin-top: var(--sub-gap); font-size: var(--sub-size); line-height: var(--sub-line); }
+  .lp .sites ol { display: grid; margin-top: var(--sub-gap); }
+  .lp .sites li { grid-area: 1 / 1; }
+  .lp .sites li button { padding: 4px 0; opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
+  .lp .sites li button[aria-pressed="true"] { visibility: visible; }
+  .lp .sites li b { font-size: 21px; }
+  .lp .sites li span { margin-top: 3px; font-size: 15px; line-height: 1.35; }
+  .lp .ask .btn { width: 100%; }
 
   .lp .how li { grid-template-columns: 1fr; gap: 8px; padding: 16px 0; }
   .lp .how li b { font-size: clamp(42px, 13vw, 64px); }
@@ -349,16 +376,20 @@ html.lp-root body { background: #FBFBF9; }
   .lp .foot b { width: 100%; }
 }
 
-/* Short phones, and any phone with the browser's bars showing. */
+/* Short phones, and any phone with the browser's bars showing. The scene looks
+   once, at the start, and then holds to it (data-room): these browsers change
+   the window's height mid-scroll, and the text must not change size with it. */
 @media (max-width: 820px) and (max-height: 700px) {
-  .lp .copy { top: 62px; }
-  .lp h1 { font-size: clamp(29px, 8.6vw, 37px); }
-  .lp .copy h2 { font-size: clamp(27px, 7.8vw, 34px); }
-  .lp .copy .sub { margin-top: 9px; font-size: 15.5px; line-height: 1.35; }
-  .lp .cta { margin-top: 13px; }
-  .lp .copy .btn { min-height: 46px; }
-  .lp .sw { margin-top: 12px; }
-  .lp .sw button { min-height: 44px; }
+  .lp:not([data-room]) {
+    --top: 62px; --h1: clamp(29px, 8.6vw, 37px); --h2: clamp(27px, 7.8vw, 34px); --sub-size: 15.5px; --sub-line: 1.35;
+    --sub-gap: 9px; --cta-gap: 13px; --btn: 46px; --sw-gap: 12px; --sw: 44px;
+  }
+}
+@media (max-width: 820px) {
+  .lp[data-room="low"] {
+    --top: 62px; --h1: clamp(29px, 8.6vw, 37px); --h2: clamp(27px, 7.8vw, 34px); --sub-size: 15.5px; --sub-line: 1.35;
+    --sub-gap: 9px; --cta-gap: 13px; --btn: 46px; --sw-gap: 12px; --sw: 44px;
+  }
 }
 
 @media (max-width: 400px) {
@@ -387,11 +418,12 @@ html.lp-root body { background: #FBFBF9; }
   .lp .sw { margin-top: 24px; }
   .lp .sw button { padding: 0 20px 0 12px; font-size: 17px; }
   .lp .sheet { max-width: 440px; }
+  .lp .sites .sub { margin-top: 18px; font-size: 20px; }
+  .lp .sites h2 { font-size: 58px; }
+  .lp .sites li b { font-size: 30px; }
+  .lp .sites li span { font-size: 18px; }
+  .lp .ask .btn { width: auto; }
   .lp .card .ph { min-height: 320px; }
-  .lp .gp .phones { height: 84cqw; }
-  .lp .gp .phones img { width: 42cqw; border-radius: 5.6cqw; }
-  .lp .gp .phones img:first-child { left: 2cqw; }
-  .lp .gp .phones img:last-child { left: 48cqw; }
   .lp .tile { min-height: 680px; }
   .lp .apps img { width: 230px; }
   .lp .vid video { width: 300px; }
@@ -408,6 +440,12 @@ html.lp-root body { background: #FBFBF9; }
   .lp .sw button { min-height: 44px; padding: 0 12px 0 8px; font-size: 14.5px; }
   .lp .sw i { width: 18px; height: 18px; }
   .lp .cap { font-size: 14px; }
+  .lp .sites h2 { font-size: 30px; }
+  .lp .sites .sub { margin-top: 8px; font-size: 14px; }
+  .lp .sites ol { margin-top: 8px; }
+  .lp .sites li button { padding: 4px 0; }
+  .lp .sites li b { font-size: 19px; }
+  .lp .sites li span { margin-top: 1px; font-size: 13.5px; line-height: 1.3; }
 }
 
 @media (pointer: coarse) {
@@ -420,5 +458,5 @@ html.lp-root body { background: #FBFBF9; }
   .lp .rv { opacity: 1; transform: none; transition: none; }
   .lp .sheet.rv { transform: rotate(-3.2deg); }
   .lp .apps img { transition: none; }
-  .lp .card .pr span { animation: none; }
+  .lp .card .pr span, .lp .busy .mark i { animation: none; }
 }

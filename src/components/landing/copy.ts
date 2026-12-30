@@ -19,6 +19,7 @@ type Copy = {
   demo: string;
   pointCamera: string;
   tapCode: string;
+  opening: string;
   opens: string;
   opensNote: string;
   looks: string;
@@ -36,10 +37,15 @@ type Copy = {
   ordering: string;
   sheet: Sheet;
   dish: [string, string];
-  real: string;
-  realOpen: string;
   how: string;
   steps: Array<[string, string]>;
+  sites: string;
+  sitesNote: string;
+  /** One page, a company, a shop: what each stop of the camera shows. */
+  levels: Array<[string, string]>;
+  sitesPicture: string;
+  sitesExample: string;
+  sitesGreeting: string;
   also: string;
   apps: string;
   appsNote: string;
@@ -60,6 +66,7 @@ export const COPY: Record<Lang, Copy> = {
     demo: "Nümunəyə baxın",
     pointCamera: "Telefonun kamerasını koda yönəldin: nümunə menyu açılacaq",
     tapCode: "Koda toxunun: nümunə menyu açılacaq",
+    opening: "Menyu açılır",
     opens: "Qonaq kodu skan etdi. Menyu açıldı.",
     opensNote: "Heç nə yükləmək lazım deyil: bu, adi saytdır.",
     looks: "Məkanınıza uyğun dizayn",
@@ -84,14 +91,22 @@ export const COPY: Record<Lang, Copy> = {
       ],
     },
     dish: ["Vagyu burger", "Mal əti, çedder, soğan"],
-    real: "PlayStation klubunun həqiqi menyusu: tünd fon, mavi rəng, şəkilli yeməklər, üç dil.",
-    realOpen: "Menyuya baxın",
     how: "Necə işləyirik",
     steps: [
       ["Mənə yazırsınız", "Məkanın adını, ünvanını və menyunu göndərirsiniz. Menyunun şəkli də olar."],
       ["Maketə baxırsınız", "Telefonunuzda açıb nəyi dəyişmək lazım olduğunu deyirsiniz."],
       ["İşə salırıq", "Sayt işləyir, stendlər masalardadır. Qiymətləri özünüz dəyişirsiniz."],
     ],
+    sites: "İstənilən miqyaslı saytlar",
+    sitesNote: "Təkcə menyu deyil: hər bir biznes üçün sayt hazırlayıram. Dizayn sıfırdan, sizə uyğun.",
+    levels: [
+      ["Bir səhifə", "Vizit saytı, kampaniya və ya menyu. Bu sayt da bir səhifədir."],
+      ["Şirkət saytı", "Xidmətlər, qiymətlər, əlaqə və onlayn yazılma."],
+      ["Onlayn mağaza", "Kataloq, səbət və sifarişlər. Yüzlərlə məhsul da olar."],
+    ],
+    sitesPicture: "Bu saytın ətrafında bərbərxana, klinika, idman zalı, otel, evlər, tortlar, avtomobil icarəsi və gül mağazası saytları",
+    sitesExample: "Şəkildəki digər saytlar nümunə üçün uydurulub.",
+    sitesGreeting: "Salam! Biznesim üçün sayt istəyirəm.",
     also: "Tətbiq və videolar da hazırlayıram",
     apps: "Mobil tətbiqlər",
     appsNote: "İdeyadan App Store və Google Play\u2011ə qədər.",
@@ -110,6 +125,7 @@ export const COPY: Record<Lang, Copy> = {
     demo: "Открыть пример",
     pointCamera: "Наведите камеру телефона: откроется пример меню",
     tapCode: "Нажмите на код: откроется пример меню",
+    opening: "Открываю меню",
     opens: "Гость навёл камеру. Меню открылось.",
     opensNote: "Ничего скачивать не нужно: это обычный сайт.",
     looks: "Дизайн под ваше заведение",
@@ -134,14 +150,22 @@ export const COPY: Record<Lang, Copy> = {
       ],
     },
     dish: ["Бургер Вагю", "Котлета из говядины, чеддер, лук"],
-    real: "Настоящее меню PlayStation-клуба: тёмный фон, синий цвет, блюда с фото, три языка.",
-    realOpen: "Открыть меню",
     how: "Как это будет",
     steps: [
       ["Пишете мне", "Название, адрес и меню в любом виде, хоть фотографией."],
       ["Смотрите макет", "Открываете на своём телефоне и говорите, что поправить."],
       ["Запускаем", "Сайт открыт, подставки на столах. Цены меняете сами."],
     ],
+    sites: "Сайты любого масштаба",
+    sitesNote: "Не только меню: делаю сайты для любого бизнеса. Дизайн с нуля, под вас.",
+    levels: [
+      ["Одна страница", "Визитка, акция или меню. Этот сайт тоже одна страница."],
+      ["Сайт компании", "Услуги, цены, контакты и онлайн-запись."],
+      ["Интернет-магазин", "Каталог, корзина и заказы. Хоть сотни товаров."],
+    ],
+    sitesPicture: "Вокруг этого сайта сайты барбершопа, клиники, спортзала, отеля, домов, тортов, проката машин и магазина цветов",
+    sitesExample: "Остальные сайты на картинке придуманы для примера.",
+    sitesGreeting: "Здравствуйте! Хочу сайт для своего бизнеса.",
     also: "Ещё делаю приложения и ролики",
     apps: "Приложения",
     appsNote: "От идеи до App Store и Google Play.",
@@ -160,6 +184,7 @@ export const COPY: Record<Lang, Copy> = {
     demo: "Open the example",
     pointCamera: "Point your phone camera: a sample menu will open",
     tapCode: "Tap the code: a sample menu will open",
+    opening: "Opening the menu",
     opens: "Point the camera. The menu opens.",
     opensNote: "Nothing to download: it is a regular website.",
     looks: "Designed for your venue",
@@ -184,14 +209,22 @@ export const COPY: Record<Lang, Copy> = {
       ],
     },
     dish: ["Wagyu Burger", "Beef patty, aged cheddar, onion"],
-    real: "A real menu for a PlayStation club: dark background, blue accents, dishes with photos, three languages.",
-    realOpen: "Open the menu",
     how: "How it goes",
     steps: [
       ["You write to me", "Name, address and the menu in any form, even a photo."],
       ["You see a mockup", "Open it on your own phone and tell me what to change."],
       ["We launch", "The site is live, the stands are on the tables. You change prices yourself."],
     ],
+    sites: "Websites of any scale",
+    sitesNote: "Not only menus: I build sites for any business. Designed from scratch, around you.",
+    levels: [
+      ["One page", "A business card, a promotion or a menu. This site is one page too."],
+      ["Company site", "Services, prices, contacts and online booking."],
+      ["Online shop", "Catalogue, basket and orders. Even hundreds of products."],
+    ],
+    sitesPicture: "Around this site: sites of a barbershop, a clinic, a gym, a hotel, homes, cakes, car rental and a flower shop",
+    sitesExample: "The other sites in the picture are made up as examples.",
+    sitesGreeting: "Hello! I would like a site for my business.",
     also: "I also make apps and videos",
     apps: "Apps",
     appsNote: "From an idea to the App Store and Google Play.",

@@ -18,7 +18,7 @@ import QRCode from "qrcode";
 
 const TITLE = "QR Menu - restoranlar üçün QR menyu";
 const DESCRIPTION =
-  "Restoranınızın üslubunda menyu saytı və eyni dizaynda masaüstü stendlər. Qonaq QR kodu skan edir, menyu telefonda açılır.";
+  "Restoranınızın üslubunda menyu saytı və eyni dizaynda masaüstü stendlər. Qonaq QR kodu skan edir, menyu telefonda açılır. Həmçinin istənilən miqyaslı saytlar, mobil tətbiqlər və AI videolar.";
 
 export const metadata: Metadata = {
   // absolute: the layout's template would add a second "QR Menu" to it.
@@ -63,12 +63,17 @@ export default function Home() {
       {/* Without scripts there is no scene: the words simply follow each other. */}
       <noscript>
         <style>{`
-          .lp .stage, .lp .pin { height: auto; }
+          .lp .stage, .lp .pin, .lp .zoom { height: auto; }
           .lp .pin { position: relative; padding: 110px var(--pad) 0; }
           .lp .copy { position: static; width: auto; transform: none; visibility: visible; color: var(--ink); margin-bottom: 64px; }
           .lp .copy.w { color: var(--ink); }
           .lp .copy.w .sub { color: var(--muted); }
           .lp .plate, .lp .qrlink, .lp .cap, .lp .sw, .lp .copy[aria-hidden] { display: none; }
+          .lp .sites .pin { padding-top: 0; }
+          .lp .sites .words { position: static; width: auto; transform: none; margin-bottom: 40px; }
+          .lp .sites li { grid-area: auto; }
+          .lp .sites li button { opacity: 1; visibility: visible; }
+          .lp .wall { display: none; }
           .lp .rv { opacity: 1; transform: none; }
           .lp .how li { --f: 1; }
         `}</style>
